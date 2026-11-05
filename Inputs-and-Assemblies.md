@@ -59,10 +59,17 @@ Preflight parses the header once and compares the selected assembly targets to
 - extra targets -> ignored;
 - exact match -> `PREFLIGHT OK`.
 
-The dashboard derives the assembly from the selected recipient and donor
-species. If the BAM does not match that pair, choose a matching pair or add the
-assembly to the registry. The footer badge is `Needs assembly` and the
-calculation log lists the missing or mismatched targets.
+After upload, the dashboard scores every ordered species pair against the BAM
+header and preselects the most specific exact pair. Exact means every recipient
+and donor contig is present with the expected length; extra header contigs are
+ignored. If both orientations of a pair match, the current donor is kept and
+the other species becomes the recipient. A single-species match is used as a
+recipient fallback when no complete pair matches.
+
+You can override the auto-detected **Recipient species** and **Donor species**
+selectors. If the BAM does not match the chosen pair, the footer badge is
+`Needs assembly` and the calculation log lists the missing or mismatched
+targets; choose a matching pair or add the species/index to the registry.
 
 ### Upload limits and bamhusk
 

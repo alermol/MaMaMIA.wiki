@@ -60,7 +60,10 @@ The bundled example is fixed to Balanced and cannot be changed.
 After preflight, the **Assembly** panel provides:
 
 - **Recipient species** and **Donor species** selectors. The two species must
-  be different.
+  be different. After a BAM is uploaded, the dashboard matches its header
+  against every configured species pair and preselects the exact pair. The
+  current donor is kept when it participates in the match, so a new recipient
+  is selected without changing the donor. You can override either selector.
 - **Swap donor and recipient**, which reverses the comparison without
   reselecting the species.
 - A read-only assembly summary with the assembly label and key, a description

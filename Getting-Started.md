@@ -23,10 +23,12 @@ sidebar setup.*
 2. Choose **Example data** to take the tour without uploading a BAM, or drag a
    coordinate-sorted `.bam` onto the upload control.
 3. Wait for **Preflight OK** in the footer. The BAM header is matched to the
-   configured assemblies and a CSI index is created in session storage.
-4. Open the **Assembly** panel. Select a **recipient species** and a **donor
-   species**. The assembly summary previews the paired contigs and the window
-   count at each allowed resolution.
+   configured assemblies, the exact species pair is preselected, and a CSI
+   index is created in session storage.
+4. Open the **Assembly** panel. Confirm the auto-detected **recipient species**
+   and **donor species**, or change them if the BAM uses a different reference.
+   The assembly summary previews the paired contigs and the window count at
+   each allowed resolution.
 5. Keep the **Balanced** profile for a first run, or open **Advanced** to change
    resolution, scoring, masking, or calibration.
 6. Press **Run analysis**. The footer log and the progress overlay report each
