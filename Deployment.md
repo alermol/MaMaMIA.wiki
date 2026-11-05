@@ -284,6 +284,8 @@ uvr run /app/deployment/start.R
 The image's `WORKDIR` is `/app`, so `uvr run` finds `uvr.toml`, `uvr.lock` and
 `.uvr/library` without relying on `.Rprofile`. `MAMAMIA_CONFIG`,
 `OMP_NUM_THREADS`, `R_USER_CACHE_DIR` and `HOME` come from `container-env`.
+The spec also mounts `/etc/localtime` and `/etc/timezone` read-only so the
+calculation log and report timestamps use the host timezone instead of UTC.
 
 `deployment/shinyproxy.yml` uses `container-volumes` (the ShinyProxy key for
 bind mounts; `volumes` is not a ShinyProxy property). If ShinyProxy itself
