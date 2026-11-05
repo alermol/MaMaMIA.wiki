@@ -51,7 +51,7 @@ result tabs expose the karyotype, calls, and exports.*
 | [Call Fields](Call-Fields) | Every call column, its bundle name, and its meaning. |
 | [Karyotype](Karyotype) | Heatmap and calls modes, deleted and added chromosomes, filters, and SVG export. |
 | [Karyotype Tooltips](Karyotype-Tooltips) | The complete call-card and chromosome-card field guide. |
-| [Export Bundle](Export-Bundle) | Single-sample and cohort ZIP layouts, every file, formats, and conventions. |
+| [Export Bundle](Export-Bundle) | The `mamamia-results.zip` layout, every file, formats, and conventions. |
 | [Deployment](Deployment) | Production image, ShinyProxy, reverse proxy, mounts, limits, and security. |
 | [Programmatic Use](Programmatic-Use) | The R API for registries, preflight, pipeline primitives, profiles, and the dashboard. |
 | [Validation](Validation) | Real-data evidence, benchmark conditions, and limitations. |

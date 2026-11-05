@@ -193,7 +193,7 @@ The Export tab offers the results bundle and three BEDPE downloads:
 
 | Control | Output |
 |---|---|
-| Download results bundle (.zip) | Single-sample run: full call tables, BEDPE, BED tracks, karyotype SVGs, QC tables and plots, calibration, provenance, `report.html`. Multi-sample run: one folder per sample plus cohort summaries at the top level. |
+| Download results bundle (.zip) | Whole run: one folder per sample at the archive root, plus run-wide summaries, calibration, masks, tracks, provenance, `report.html` |
 | Download all BEDPE | Every call for the current sample in one BEDPE file |
 | Download selected BEDPE | The rows selected in the Calls table |
 | Download all samples (BEDPE) | Cohort-only; passing calls with a `sample` column |
@@ -202,10 +202,10 @@ The **Sample summary** table reports calls, passing and confident counts,
 class breakdowns, widths, scores, masked fraction, and coverage summaries.
 Its **Additional columns** picker works like the Calls table.
 
-The results bundle always contains the full call set. In a single-sample run
-it covers that sample; in a multi-sample run it covers every sample. The
-active view filters affect `karyotype-current.svg`; the full and confident
-SVGs are built independently. See [Export Bundle](Export-Bundle).
+The results bundle always contains every sample in the run, with one folder
+per sample and run-wide results at the top level. The active view filters
+affect `karyotype-current.svg`; the full and confident SVGs are built
+independently. See [Export Bundle](Export-Bundle).
 
 ![The Export tab](images/dashboard-export.png)
 
@@ -219,9 +219,9 @@ A BAM with several `@RG SM` samples is one input file but a cohort analysis.
   knows the sample names.
 - The selector drives the karyotype, the Calls table, and the sample-level
   views in the Export tab.
-- The results bundle is a cohort ZIP: one folder per sample at the archive
-  root, with cohort summaries, shared calibration, masks, tracks, and `run/`
-  metadata alongside them.
+- The results bundle uses the same layout as a single-sample run: one folder
+  per sample at the archive root, with cohort summaries, shared calibration,
+  masks, tracks, and `run/` metadata alongside them.
 - The Export tab also adds a cohort summary table and an all-samples BEDPE
   download.
 - Cohort mode uses median polish to remove the shared window effect and each
