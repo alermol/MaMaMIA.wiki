@@ -20,7 +20,7 @@ The same error taxonomy is used by the programmatic API.
 | `GC` | `MaMaMIAGcrankError` | A gcrank index is missing or has an unsupported format. |
 | `metrics` | `MaMaMIACountError`, `MaMaMIAWindowMetricsError` | Reading or counting alignments failed. |
 | `score` | `MaMaMIAScoringError` | Donor and recipient groups do not overlap correctly, or the score cannot be computed. |
-| `mask` | `MaMaMIAMaskError` | A panel mask, blacklist, or mask table is incompatible. |
+| `mask` | `MaMaMIAMaskError` | The cohort score and window grid do not match, or the mask table is incompatible. |
 | `segmentation` | `MaMaMIASegmentationError` | There are too few finite windows for CBS. |
 | `calibration` | `MaMaMIACalibrationError` | Calibration bins, floors, or control segments are invalid. |
 | `limits` | `MaMaMIALimitError` | Too many BAMs or too much total size. |
@@ -192,7 +192,8 @@ combination restores it from the in-session cache (up to three results).
 
 - Make sure **Passing only** is off to see non-passing calls.
 - Check the calibration table: the threshold may be above every segment score.
-- Check the mask table: a panel, cohort, or blacklist mask may hide the region.
+- Check the mask table: a cohort recurrence mask may hide the region. A
+  single-sample run is unmasked, so this cannot be the cause there.
 - Check coverage and MAPQ; low-coverage samples may need **Sensitive**.
 - Check the profile resolution: 100 windows is more sensitive but coarser.
 - Check that the donor component is actually present; a multi-component donor
@@ -205,7 +206,9 @@ combination restores it from the in-session cache (up to three results).
 - Start with **Balanced** on normal/high coverage.
 - Lower the calibration FDR (more conservative) or raise the floors.
 - Raise the minimum MAPQ.
-- Use a panel mask or blacklist for recurrent artifacts.
+- Cohort recurrence masking is automatic; artifacts recurring across many
+  samples are masked without a manual cutoff. Single-sample runs cannot
+  calculate a cohort recurrence mask.
 - Review `pass`, `class_status`, and `mappability_status` before treating every
   row as a biological event.
 - Cross-mapping from wheat-relative donors is a known background source.

@@ -18,8 +18,6 @@ The profile supplies the values used for a named run.
 | Score | `paired_log_ratio` | `paired_log_ratio` | `donor_only` | `paired_log_ratio` |
 | Donor aggregation | `max` | `max` | `max` | `max` |
 | MAPQ | 20 | 20 | 20 | 20 |
-| Mask physical fallback | 1 Mb | 1 Mb | 1 Mb | 1 Mb |
-| Mask recurrence threshold | 0.4 | 0.4 | 0.4 | 0.4 |
 | Calibration FDR | 0.01 | 0.01 | 0.01 | 0.01 |
 | Calibration floors | 2.0, 1.5, 1.2, 1.0, 0.5 | 1.5, 1.2, 1.0, 0.8, 0.4 | 1.5, 1.2, 1.0, 0.8, 0.4 | 2.0, 1.5, 1.2, 1.0, 0.5 |
 | Minimum call length | 5 Mb | 5 Mb | 5 Mb | 5 Mb |

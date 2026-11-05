@@ -70,7 +70,6 @@ distinct species because donor and recipient must differ.
 | `score` | `paired_log_ratio` | `paired_log_ratio` or `donor_only`. |
 | `donor_aggregation` | `max` | `max`, `mean`, or `sum`. |
 | `recipient_aggregation` | `mean` | Only `mean` is supported. |
-| `mask` | see below | Mask defaults. |
 | `calibration` | see below | Calibration defaults. |
 
 If `allowed_windows` is set but `windows_per_chromosome` is omitted, MaMaMIA
@@ -80,14 +79,8 @@ The dashboard's named profiles override `metric`, `score`, and
 `donor_aggregation`. The registry values are used for Custom runs and as the
 fallback.
 
-### `defaults.mask`
-
-| Key | Default | Meaning |
-|---|---|---|
-| `panel` | `null` | Path to a panel mask table built on the same window grid. |
-| `blacklist` | `null` | Path to a BED blacklist in contig coordinates. |
-| `physical_fallback_mb` | `1` | Terminal megabases masked at both contig ends when no other mask applies. Capped at 10% of a short contig. |
-| `recurrence_threshold` | `0.4` | Fraction of cohort samples that must mask a window before it becomes a recurrence mask. In cohorts smaller than 10, the effective threshold is raised so a unique event is not masked. |
+Masking has no registry key. The cohort recurrence cutoff is derived from the
+current multi-sample data; single-sample runs are unmasked.
 
 ### `defaults.calibration`
 

@@ -128,6 +128,7 @@ scores <- scoreIntrogression(
     donor_aggregation = "max"
 )
 
+# Single-sample input has no cohort, so this is an all-false mask.
 masks <- buildWindowMask(metrics, scores, mode = "single")
 calls <- segmentScores(scores, masks)
 calibrated <- calibrateSegments(calls)
@@ -149,9 +150,8 @@ orchestrator for production and the primitives for diagnostics.
 | `countWindowMetrics()` | Count and breadth in one htslib pass. |
 | `buildWindowMetrics()` | Join metrics and GC, derive lambdas. |
 | `scoreIntrogression()` | Paired or donor-only score. |
-| `buildWindowMask()` | Panel, cohort, blacklist, or physical mask. |
+| `buildWindowMask()` | Cohort recurrence mask; returns an unmasked table for single-sample input. |
 | `applyWindowMask()` | Set masked windows to `NA`. |
-| `buildPanelMask()` | Build a panel mask from a reference cohort. |
 | `segmentScores()` | CBS and gap merging. |
 | `calibrateSegments()` | Length-stratified thresholds. |
 | `classifyCalls()` | Class, evidence, confidence, copy state. |

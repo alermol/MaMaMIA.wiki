@@ -93,20 +93,16 @@ Every profile parameter is editable under **Advanced**:
 | Scoring | Score | `Paired log-ratio` compares donor and recipient; `Donor only` ignores the recipient and tolerates recipient copy-number changes. |
 | Scoring | Donor aggregation | `Max`, `Mean`, or `Sum` across donor components. `Max` is the default. |
 | Scoring | Minimum MAPQ | Reads below this mapping quality are excluded. |
-| Masking | Physical fallback (Mb) | Terminal region masked at both contig ends when no other mask applies. |
-| Masking | Recurrence threshold | Fraction of cohort samples that must mask a window before it becomes a recurrence mask. |
 | Calibration | FDR | Target false discovery rate for segment thresholds. |
 | Calibration | Five length-bin floors | Minimum mean score for a call in each length bin. |
 | Calibration | Minimum length (Mb) | Calls shorter than this are excluded. |
 | Calibration | Merge gap (windows) | Largest gap between positive segments that may be merged. |
 | Controls | Calibration controls | Samples used only to estimate the cohort null. Empty pools every sample. |
 
-The `panel` and `blacklist` mask sources are not Advanced controls because
-they are file-backed inputs, not scalar run parameters. Set them under
-`defaults.mask` in the registry, with the files under the mounted config
-directory, or pass them through `analyzeBamInput(mask = ...)`; the dashboard
-only sends the two scalar masking values above. See
-[Configuration Reference](Configuration-Reference#defaultsmask).
+Masking has no controls. The cohort recurrence cutoff is derived automatically
+for multi-sample runs. A single-sample run has no cohort, so the dashboard
+shows a warning and runs without a mask; upload a multi-sample BAM to use
+recurrence masking.
 
 Labels are **bold** when they match the selected profile and highlighted when
 edited. Any edit makes the run **Custom**. **Reset all to defaults** restores

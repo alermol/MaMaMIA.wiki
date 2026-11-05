@@ -46,7 +46,7 @@ and release checks for MaMaMIA 0.1.0.
 | `R/counts.R` | Read counting over `GRanges`. |
 | `R/window-metrics.R` | Count/breadth metrics and lambda derivation. |
 | `R/scoring.R` | Paired log-ratio, component aggregation, GC correction, median polish. |
-| `R/masks.R` | Panel, cohort, blacklist, and physical masks. |
+| `R/masks.R` | Cohort recurrence mask. |
 | `R/segmentation.R` | CBS and gap merging. |
 | `R/calibration.R` | Length-stratified empirical thresholds. |
 | `R/calls.R` | Class, evidence, confidence, copy state, QC status. |

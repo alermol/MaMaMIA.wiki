@@ -29,7 +29,7 @@ BAM + registry
  scoreIntrogression()    paired donor/recipient log-ratio
       |
       v
- buildWindowMask()       panel / cohort / blacklist / physical
+ buildWindowMask()       cohort recurrence only
       |
       v
  segmentScores()         CBS + gap merging
@@ -172,20 +172,16 @@ These are relative to the configured copy number, not absolute measurements.
 
 ## 6. Masks
 
-`buildWindowMask()` tries sources in this order:
+`buildWindowMask()` has one source: the **cohort recurrence mask**. In
+multi-sample mode it computes the fraction of samples with a positive score
+(`score_raw > 0.5`) per window. The cutoff is derived from the fitted
+two-component mixture: windows in the recurrent component with
+posterior > 0.5 are masked. In cohorts smaller than 10, the effective
+threshold is raised above 0.5 so a unique event is not masked.
 
-1. **Panel mask** — a fixed table built from a reference cohort on the same
-   window grid. The table has `group`, `iid`, `f`, `posterior`, `mask`, and
-   `version`.
-2. **Cohort recurrence mask** — in multi-sample mode, the fraction of samples
-   with a positive score (`score_raw > 0.5`) per window. Windows above the
-   recurrence threshold are masked. In cohorts smaller than 10, the effective
-   threshold is raised so a unique event is not masked.
-3. **BED blacklist** — intervals in contig coordinates, layered on top of the
-   source above.
-4. **Physical fallback** — the terminal `physical_fallback_mb` at both ends of
-   each contig, capped at 10% of a short contig, used only when no other source
-   was selected.
+Single-sample runs have no cohort and return an unmasked table with
+`source = "none"`. The dashboard warns that cohort recurrence cannot be
+calculated for a single sample.
 
 Masked windows are set to `NA` **before** CBS. Segment boundaries and gap
 merging still see the full window grid, so a mask does not shift the coordinate

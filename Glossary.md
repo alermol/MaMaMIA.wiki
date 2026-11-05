@@ -24,7 +24,7 @@
 | **Introgression** | Transfer of donor chromatin into a recipient genome. |
 | **Lambda** | A depth scale derived from breadth (`-log(1 - breadth)`) or counts (`count * read_length / length`). |
 | **MAPQ** | Mapping quality. Reads below the configured threshold are excluded. |
-| **Mask** | A window excluded from scoring and segmentation. Sources are panel, cohort recurrence, blacklist, and physical fallback. |
+| **Mask** | A window excluded from scoring and segmentation. The only source is cohort recurrence; single-sample runs are unmasked. |
 | **Median polish** | A robust two-way median decomposition used to remove shared window and sample effects in cohort mode. |
 | **Metric** | The depth measure used by the score: breadth, count, or combined. |
 | **Ploidy-agnostic** | The method does not assume a fixed ploidy; components and copy numbers are configured. |

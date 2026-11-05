@@ -100,8 +100,9 @@ call burden was not uniform:
 Across 512 strict-unrelated sample–donor runs, 247 had at least one call ≥ 20
 Mb (mean 0.61 such calls). The 48 unlabeled samples may contain real unknown
 events, so this is a **background call burden**, not a confirmed false-positive
-rate. Wheat-relative donors show clear cross-mapping and are the main case for
-panel masks, blacklists, or mappability filtering.
+rate. Wheat-relative donors show clear cross-mapping; cohort recurrence masking
+and mappability-quality fields help separate recurrent artifacts from
+sample-specific events.
 
 ## Performance and scale
 
