@@ -101,6 +101,13 @@ Every profile parameter is editable under **Advanced**:
 | Calibration | Merge gap (windows) | Largest gap between positive segments that may be merged. |
 | Controls | Calibration controls | Samples used only to estimate the cohort null. Empty pools every sample. |
 
+The `panel` and `blacklist` mask sources are not Advanced controls because
+they are file-backed inputs, not scalar run parameters. Set them under
+`defaults.mask` in the registry, with the files under the mounted config
+directory, or pass them through `analyzeBamInput(mask = ...)`; the dashboard
+only sends the two scalar masking values above. See
+[Configuration Reference](Configuration-Reference#defaultsmask).
+
 Labels are **bold** when they match the selected profile and highlighted when
 edited. Any edit makes the run **Custom**. **Reset all to defaults** restores
 every profile parameter and clears the control selection.
