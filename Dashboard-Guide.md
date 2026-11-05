@@ -189,21 +189,22 @@ page.*
 
 ## Export tab
 
-The Export tab offers three direct downloads plus the sample or cohort summary:
+The Export tab offers the results bundle and three BEDPE downloads:
 
 | Control | Output |
 |---|---|
-| Download results bundle (.zip) | Full, passing, confident, and review call tables; BEDPE; BED tracks; karyotype SVGs; QC tables and plots; calibration; provenance; `report.html` |
+| Download results bundle (.zip) | Single-sample run: full call tables, BEDPE, BED tracks, karyotype SVGs, QC tables and plots, calibration, provenance, `report.html`. Multi-sample run: one folder per sample plus cohort summaries at the top level. |
 | Download all BEDPE | Every call for the current sample in one BEDPE file |
 | Download selected BEDPE | The rows selected in the Calls table |
-| Download all samples (BEDPE) | Cohort-only; every call with a `sample` column |
+| Download all samples (BEDPE) | Cohort-only; passing calls with a `sample` column |
 
 The **Sample summary** table reports calls, passing and confident counts,
 class breakdowns, widths, scores, masked fraction, and coverage summaries.
 Its **Additional columns** picker works like the Calls table.
 
-The results bundle always contains the full call set for the current sample.
-The active view filters affect `karyotype-current.svg`; the full and confident
+The results bundle always contains the full call set. In a single-sample run
+it covers that sample; in a multi-sample run it covers every sample. The
+active view filters affect `karyotype-current.svg`; the full and confident
 SVGs are built independently. See [Export Bundle](Export-Bundle).
 
 ![The Export tab](images/dashboard-export.png)
@@ -216,14 +217,17 @@ A BAM with several `@RG SM` samples is one input file but a cohort analysis.
 
 - A **Sample** selector appears above the result tabs as soon as preflight
   knows the sample names.
-- The selector drives the karyotype, the Calls table, and the results bundle.
-- The Export tab adds a cohort summary and an all-samples BEDPE download.
+- The selector drives the karyotype, the Calls table, and the sample-level
+  views in the Export tab.
+- The results bundle is a cohort ZIP: one folder per sample under `samples/`,
+  with cohort summaries, shared calibration, masks, tracks, and `run/`
+  metadata at the top level.
+- The Export tab also adds a cohort summary table and an all-samples BEDPE
+  download.
 - Cohort mode uses median polish to remove the shared window effect and each
   sample's library/ploidy offset.
 - **Calibration controls** under Advanced restrict the null to selected
   samples. Leave empty to pool every sample.
-- The results bundle is per sample; use the cohort BEDPE for all samples at
-  once.
 
 ## Example-data limitations
 
