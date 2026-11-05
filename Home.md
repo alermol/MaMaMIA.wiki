@@ -2,11 +2,13 @@
 
 **Max Mapping for Meticulous Introgression Analysis**
 
-MaMaMIA is an interactive dashboard for detecting interspecific introgressions
-from Genotyping-by-Sequencing (GBS) mapping data. Upload a coordinate-sorted
-BAM, choose a recipient and a donor species, run the analysis, and explore the
-results as an interactive karyotype, a sortable call table, and a downloadable
-result bundle.
+MaMaMIA is a self-hosted Shiny web service for detecting interspecific
+introgressions from Genotyping-by-Sequencing (GBS) mapping data. Upload a
+coordinate-sorted BAM, choose a recipient and a donor species, run the analysis,
+and explore the results as an interactive karyotype, a sortable call table, and
+a downloadable result bundle. It is deployed as a Docker image under ShinyProxy
+or as a standalone container; it is not an R package and has no separate
+programmatic API.
 
 The method is ploidy-agnostic. A donor and a recipient may each contribute any
 number of components, and homoeologs are compared within chromosome groups.
@@ -41,7 +43,7 @@ result tabs expose the karyotype, calls, and exports.*
 
 | Page | What it covers |
 |---|---|
-| [Getting Started](Getting-Started) | Open the dashboard, run the example, upload a BAM, or start locally with Docker or R. |
+| [Getting Started](Getting-Started) | Open the dashboard, run the example, upload a BAM, or start a local container. |
 | [Dashboard Guide](Dashboard-Guide) | Every sidebar control, filter, tab, download, and multi-sample behaviour. |
 | [Inputs and Assemblies](Inputs-and-Assemblies) | BAM requirements, `@RG` handling, indexing, upload limits, bamhusk, registry structure, components, and pairing. |
 | [Analysis Profiles](Analysis-Profiles) | Balanced, Sensitive, CNV robust, Complex, and Custom settings. |
@@ -52,8 +54,7 @@ result tabs expose the karyotype, calls, and exports.*
 | [Karyotype](Karyotype) | Heatmap and calls modes, deleted and added chromosomes, filters, and SVG export. |
 | [Karyotype Tooltips](Karyotype-Tooltips) | The complete call-card and chromosome-card field guide. |
 | [Export Bundle](Export-Bundle) | The `mamamia-results.zip` layout, every file, formats, and conventions. |
-| [Deployment](Deployment) | Production image, ShinyProxy, reverse proxy, mounts, limits, and security. |
-| [Programmatic Use](Programmatic-Use) | The R API for registries, preflight, pipeline primitives, profiles, and the dashboard. |
+| [Deployment](Deployment) | Production image, ShinyProxy, direct port, mounts, limits, and security. |
 | [Validation](Validation) | Real-data evidence, benchmark conditions, and limitations. |
 | [Troubleshooting](Troubleshooting) | Error stages, common failures, and fixes. |
 | [Development](Development) | Repository layout, module map, tests, fixtures, and release checks. |
@@ -69,14 +70,13 @@ result tabs expose the karyotype, calls, and exports.*
 | Default upload limit | 5 GiB, configurable with `server.max_total_bytes` |
 | Assemblies | Species registry version 2 with gcrank GC indexes |
 | Dashboard | Shiny app with Karyotype, Calls, and Export tabs |
-| R requirement | R >= 4.6.0, C++23 |
-| Deployment | Docker image and ShinyProxy runbook |
+| Runtime | R >= 4.6.0, C++23 |
+| Deployment | Docker image, ShinyProxy, or direct container on port 3838 |
 
 ## Source and release notes
 
 - Repository: <https://github.com/alermol/MaMaMIA>
 - README: <https://github.com/alermol/MaMaMIA/blob/main/README.md>
-- Release notes: <https://github.com/alermol/MaMaMIA/blob/main/NEWS.md>
 - Issues: <https://github.com/alermol/MaMaMIA/issues>
 - bamhusk (BAM slimming): <https://github.com/alermol/bamhusk>
 

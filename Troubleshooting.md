@@ -6,7 +6,7 @@ Most failures are reported in three places:
 2. the footer badge (`BAM too large`, `Needs assembly`, `Preflight failed`);
 3. the calculation log, including the failing stage and a suggested fix.
 
-The same error taxonomy is used by the programmatic API.
+The same error taxonomy appears in the recovery card and the server log.
 
 ## Error stages
 
@@ -38,9 +38,9 @@ Slim the BAM with [bamhusk](https://github.com/alermol/bamhusk):
 husk --drop-seq -@ 8 input.bam output.bam
 ```
 
-Then upload `output.bam`. If the file is under the limit but the proxy rejects
-it, raise the nginx and ShinyProxy body limits together; see
-[Deployment](Deployment).
+Then upload `output.bam`. If the file is under the limit but ShinyProxy rejects
+it, raise the ShinyProxy body limits and `MAMAMIA_MAX_REQUEST_SIZE` together;
+see [Deployment](Deployment).
 
 ### `PREFLIGHT FAILED` and the footer says `Needs assembly`
 
@@ -76,14 +76,13 @@ is accepted as one sample named after the file.
 
 ### `Duplicate sample name`
 
-Two input BAMs (programmatic cohort) contain the same `@RG SM`. Rename one
-sample or merge the files intentionally.
+Two read groups in the uploaded BAM use the same `@RG SM`. Rename one sample
+or merge the files intentionally.
 
 ### `Too many BAM files` or `Total BAM size exceeds`
 
 The registry's `server.max_bams` or `server.max_total_bytes` is lower than the
-input. The dashboard uploads one file; raise the limit only for programmatic
-cohorts.
+input. The service uploads one file; raise the limit only for larger BAMs.
 
 ### `Could not build a CSI index` / `directory is not writable`
 
@@ -234,8 +233,8 @@ karyotype can show it on an added donor chromosome.
 ### `components heterogeneous`
 
 A group-level call may hide a component-specific event. Inspect
-`qc/component-evidence.csv`, try **Complex**, or isolate donor components
-through the programmatic API.
+`qc/component-evidence.csv` and try **Complex** before treating the group call
+as a single event.
 
 ### `mappability low`
 
@@ -311,9 +310,8 @@ Raise all three limits together:
 
 | Layer | Setting |
 |---|---|
-| Shiny | `max_request_size` in `deployment/start.R` |
+| Shiny | `MAMAMIA_MAX_REQUEST_SIZE` in `app.R` |
 | ShinyProxy | `spring.servlet.multipart.*` and `server.undertow.max-http-post-size` |
-| nginx | `client_max_body_size` |
 
 ### Browser session cleanup
 

@@ -41,7 +41,7 @@ species:
       - {id: OZ284382.1, name: 1R}
 ```
 
-The complete example is `inst/config/assemblies.example.yml` in the repository.
+The complete example is `config/assemblies.example.yml` in the repository.
 
 ## Top level
 
@@ -98,11 +98,11 @@ threshold for its mode and length bin.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `max_bams` | `1` | Maximum BAM files in one programmatic analysis. The dashboard uploads one file. |
+| `max_bams` | `1` | Maximum BAM files in one cohort input. The service uploads one file per run. |
 | `max_total_bytes` | `5368709120` (5 GiB) | Total input size limit. Also drives the browser-side upload check. |
 
-When raising the upload limit, raise the Shiny option, ShinyProxy multipart
-limits, and the reverse-proxy body limit together. See [Deployment](Deployment).
+When raising the upload limit, raise `MAMAMIA_MAX_REQUEST_SIZE` and the
+ShinyProxy multipart limits together. See [Deployment](Deployment).
 
 ## `species`
 
@@ -112,7 +112,7 @@ Each species is a named mapping:
 |---|---|---|
 | `label` | Yes | Display label in the selectors. |
 | `description` | No | Free text shown in the assembly summary. |
-| `default_component` | No | Component used by API calls that do not name one. The dashboard always analyses every component. |
+| `default_component` | No | Component used when a contig does not declare one. The dashboard analyses every component. |
 | `gc_indexes` | Yes | One or more gcrank index directories. |
 | `contigs` | Yes | At least one contig mapping. |
 
@@ -158,12 +158,11 @@ Assembly panel but do not enter a group comparison.
 
 ### Species pairs
 
-The dashboard and `resolveSpeciesAssembly()` require two **different** species.
-The same species cannot be both recipient and donor.
+The dashboard requires two **different** species. The same species cannot be
+both recipient and donor.
 
 The resulting assembly key is built from the recipient species, recipient
-components, donor species, and donor components. You can override the key,
-label, and description through the API.
+components, donor species, and donor components.
 
 ## gcrank indexes
 

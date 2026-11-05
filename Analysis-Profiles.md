@@ -1,8 +1,7 @@
 # Analysis Profiles
 
 A profile bundles the parameters that change the candidate set: resolution,
-window metric, score, donor aggregation, masking, segmentation, and
-calibration. Profiles are starting points, not locked presets. Every value can
+window metric, score, donor aggregation, segmentation, and calibration. Profiles are starting points, not locked presets. Every value can
 be edited under **Advanced**; any change makes the effective run **Custom**
 while remembering the profile it was based on.
 
@@ -72,13 +71,13 @@ review `recipient_assignment` carefully.
 
 - 1,000 windows per chromosome.
 - `combined` metric for breadth and count evidence.
-- Default floors and masking for a high-coverage run.
+- Default floors for a high-coverage run.
 
 Use it for multi-component donors where a single component may carry the
 event. The group-level score still aggregates components by `max`; inspect
 `component_status` and `qc/component-evidence.csv` for component-specific
-signals. Isolating a donor component through the programmatic API is the
-cleanest way to resolve a heterogeneous call.
+signals. If the signal is isolated to one component, inspect the per-component
+evidence before deciding whether the group call is real.
 
 ## Custom
 
@@ -116,7 +115,7 @@ with an `MaMaMIAProfileError` naming the allowed range. A registry with
 | Low coverage, weak candidates, or a need for recall | Sensitive |
 | Recipient aneuploidy or copy-number instability | CNV robust |
 | Multi-component donor, possible component-specific event | Complex |
-| A known component or resolution question | Custom, or the programmatic API with explicit components |
+| A known component or resolution question | Custom, then inspect `qc/component-evidence.csv` |
 
 Profile names are recorded in the result provenance. Reproduce a run by using
 the same profile and the same registry, or by replaying the parameters from

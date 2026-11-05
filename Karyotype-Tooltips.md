@@ -279,8 +279,8 @@ but can still appear on added donor chromosomes.
 | Concern | File |
 |---|---|
 | Payload construction | `R/karyotype.R` |
-| Card renderer | `inst/htmlwidgets/mamamiaKaryotypeCard.js` |
-| Card layout | `inst/htmlwidgets/mamamiaKaryotypeCard.css` |
+| Card renderer | `www/htmlwidgets/mamamiaKaryotypeCard.js` |
+| Card layout | `www/htmlwidgets/mamamiaKaryotypeCard.css` |
 | Payload contract test | `tests/testthat/test-karyotype.R` |
 
 The widget assets use the name `mamamiaKaryotypeCard` and the CSS dependency

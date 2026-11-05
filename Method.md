@@ -318,7 +318,7 @@ estimates, not absolute copy-number measurements. See
 
 ## 11. Cohort mode
 
-A multi-sample BAM (or several BAMs through the API) runs in cohort mode:
+A multi-sample BAM runs in cohort mode:
 
 - median polish removes shared window and sample effects;
 - recurrence masks use the cohort;
@@ -332,7 +332,7 @@ the control selection empty to pool every sample.
 ## Determinism
 
 The analysis is deterministic for the same BAM, registry, parameters, and
-package version. The production image sets `OMP_NUM_THREADS=1` at build and
+application version. The production image sets `OMP_NUM_THREADS=1` at build and
 runtime so a sample's result does not depend on the worker it ran on. Call
 tables are ordered by sample, group, and window.
 

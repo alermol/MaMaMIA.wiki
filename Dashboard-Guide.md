@@ -73,9 +73,7 @@ After preflight, the **Assembly** panel provides:
 - An **unpaired** note when a contig has no counterpart in its chromosome
   group.
 
-The dashboard analyses every component declared for each selected species. To
-analyse a subset of components, use the programmatic API described in
-[Programmatic Use](Programmatic-Use).
+The dashboard analyses every component declared for each selected species.
 
 Changing the species pair, profile, resolution, or any Advanced value clears
 the current result until the new combination has been run. A previously

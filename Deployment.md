@@ -1,25 +1,29 @@
 # Deployment
 
-This page is the production runbook for the Docker image and ShinyProxy. It covers the data prerequisites, image build, local smoke test, proxy limits, resources, security, and session cleanup. For the registry schema see [Configuration Reference](Configuration-Reference); for a local image run see [Getting Started](Getting-Started); for the evidence behind the pipeline see [Validation](Validation).
+This page is the production runbook for the Docker image and ShinyProxy. It
+covers the data prerequisites, image build, local smoke test, direct-port
+limits, resources, security, and session cleanup. For the registry schema see
+[Configuration Reference](Configuration-Reference); for a local image run see
+[Getting Started](Getting-Started); for the evidence behind the pipeline see
+[Validation](Validation).
 
 This runbook builds the production image and runs MaMaMIA under
-[ShinyProxy](https://shinyproxy.io/). It covers the data prerequisites, the
-image build, a local smoke test, the proxy limits, and session cleanup.
+[ShinyProxy](https://shinyproxy.io/). ShinyProxy is the public listener and
+serves MaMaMIA directly; no reverse proxy is part of the deployment.
 
 Artifacts:
 
 | File | Purpose |
 |---|---|
 | `deployment/Dockerfile` | Debian trixie image with GCC 14, pinned uvr 0.4.7, R 4.6.1 and the full `uvr.lock` set |
-| `deployment/start.R` | Entrypoint: `MaMaMIA::runMaMaMIA(host = "0.0.0.0", port = 3838, config = Sys.getenv("MAMAMIA_CONFIG"))` |
+| `deployment/start.R` | Entrypoint: checks the registry and starts Shiny on `0.0.0.0:3838` |
 | `deployment/shinyproxy.yml` | ShinyProxy spec, read-only mounts, limits and upload settings |
-| `deployment/nginx.conf` | Optional reverse proxy with large bodies and long timeouts |
 | `deployment/smoke-test.R` | Runs the full pipeline in the image on the bundled demo BAM (or `MAMAMIA_SMOKE_BAM`) |
 | `deployment/gcidx-checksums.txt` | Format, sizes and SHA-256 of the validated gcrank indexes |
 | `tools/validate-config.R` | Validates a production registry and its GC indexes before mounting it |
 
 ShinyProxy itself is **not** required to build the image or run the local smoke
-test. It is only needed for the final proxied deployment.
+test. It is only needed for the multi-user deployment.
 
 ## 0. Runbook checklist
 
@@ -36,8 +40,8 @@ test. It is only needed for the final proxied deployment.
 5. Start the image through the ShinyProxy command
    `uvr run /app/deployment/start.R`; `MAMAMIA_CONFIG` must point at the
    mounted registry (section 4).
-6. Put the reverse proxy in front, with the upload and timeout limits raised
-   together (section 5), and confirm the resource limits (section 6).
+6. Confirm the upload and timeout limits on the ShinyProxy listener (section
+   5) and the resource limits (section 6).
 7. Check session cleanup and authentication before exposing the app (section
    7), and use section 8 when a run fails.
 
@@ -48,7 +52,7 @@ New index directories alone are visible without a restart.
 ## 1. Data prerequisites
 
 The application reads a YAML registry (see
-`inst/config/assemblies.example.yml`) and never writes to it. For every
+`config/assemblies.example.yml`) and never writes to it. For every
 species the registry must provide:
 
 - a `gcrank` index directory per genome with `contigs.tsv`, `manifest.json`,
@@ -59,8 +63,8 @@ species the registry must provide:
 - an optional `component` per contig. A single-component species can omit it:
   it defaults to `default_component`, or to `"default"` when no default is
   declared;
-- a `default_component` for a multi-component species, so API calls do not
-  have to name one explicitly;
+- a `default_component` for a multi-component species, so a contig without an
+  explicit component still has one;
 - a largest `allowed_windows` value no longer than the shortest contig that
   can enter an analysis.
 
@@ -195,9 +199,9 @@ The build:
    fontconfig shared libraries but not `/etc/fonts/fonts.conf` or fonts; without
    them the first `renderPlot()` dies with `Fontconfig error: Cannot load
    default config file` followed by a segfault in `grid.Call(C_stringMetric, ...)`;
-6. installs MaMaMIA into `.uvr/library` with the uvr-managed R and renders a
-   cairo/ggplot PNG, so a missing font setup fails the build before the image is
-   tagged.
+6. compiles the htslib/gcrank bridge into `lib/MaMaMIA.so`, loads the source
+   application, and renders a cairo/ggplot PNG, so a missing native or font
+   setup fails the build before the image is tagged.
 
 The image is not based on a preinstalled R and does not use the local conda
 environment. `OMP_NUM_THREADS=1` is set at build and runtime so a sample's
@@ -210,7 +214,7 @@ Start the image with the real read-only indexes:
 ```sh
 docker run --rm -p 3838:3838 \
   -e MAMAMIA_CONFIG=/srv/mamamia/config/assemblies.yml \
-  -v "$PWD/inst/config/assemblies.example.yml:/srv/mamamia/config/assemblies.yml:ro" \
+  -v "$PWD/config/assemblies.example.yml:/srv/mamamia/config/assemblies.yml:ro" \
   -v "$PWD/test_data/gcidx:/srv/mamamia/gcidx:ro" \
   mamamia:0.1.0
 ```
@@ -222,7 +226,7 @@ instead:
 ```sh
 docker run --rm -p 3838:3838 \
   -e MAMAMIA_CONFIG=/srv/mamamia/config/assemblies.yml \
-  -v "$PWD/inst/extdata/bam-demo:/srv/mamamia/config:ro" \
+  -v "$PWD/data/bam-demo:/srv/mamamia/config:ro" \
   mamamia:0.1.0
 ```
 
@@ -236,7 +240,7 @@ the footer log ends with the analysis summary. Stop the container with Ctrl-C;
 the session directory and staged indexes are removed on session end.
 
 To check the same pipeline without the browser, run the bundled smoke script in
-a one-off container. It uses the packaged demo BAM and registry, so it needs no
+a one-off container. It uses the bundled demo BAM and registry, so it needs no
 BAM or registry mount (set `MAMAMIA_SMOKE_BAM` and `MAMAMIA_CONFIG` to exercise
 a production registry instead):
 
@@ -292,29 +296,25 @@ bind mounts; `volumes` is not a ShinyProxy property). If ShinyProxy itself
 runs in a container on the same Docker host, set
 `SHINYPROXY_INTERNAL_NETWORKING=true`.
 
-## 5. Reverse proxy, uploads and timeouts
+## 5. Direct port, uploads and timeouts
 
-Put `deployment/nginx.conf` in front of ShinyProxy (listener
-`127.0.0.1:8080`). It sets:
+ShinyProxy listens on `0.0.0.0:10904` in the supplied configuration. There is
+no reverse proxy: browsers connect to ShinyProxy directly, and ShinyProxy
+connects to the app container on port 3838. Enable ShinyProxy authentication
+(LDAP/OIDC/simple) or restrict the listener at the host firewall before
+exposing it outside the host.
 
-- `client_max_body_size 6g` (above the 5 GiB registry limit);
-- `proxy_request_buffering off` so large BAM uploads stream;
-- one-hour read/send timeouts;
-- WebSocket upgrade headers for Shiny.
-
-Three limits must stay consistent:
+Two limits must stay consistent:
 
 | Layer | Setting | Default |
 |---|---|---|
-| Shiny | `max_request_size` in `deployment/start.R` | 5 GiB |
+| Shiny | `MAMAMIA_MAX_REQUEST_SIZE` in `app.R` | 5 GiB |
 | ShinyProxy | `spring.servlet.multipart.*` and `server.undertow.max-http-post-size` | 6 GB file / 7 GB request / unlimited |
-| nginx | `client_max_body_size` | 6 GB |
 
-Raise all three together when the registry allows larger cohorts. A
-high-resolution multi-sample run can take tens of minutes; the ShinyProxy
-`heartbeat-timeout` is 10 minutes and the session timeout is 12 hours. The
-analysis is synchronous, so the R session blocks during a run; there is no
-in-app cancellation.
+Raise both together when the registry allows larger cohorts. A high-resolution
+multi-sample run can take tens of minutes; the ShinyProxy `heartbeat-timeout`
+is 10 minutes and the session timeout is 12 hours. The analysis is synchronous,
+so the R session blocks during a run; there is no in-app cancellation.
 
 ## 6. Resources and concurrency
 
@@ -345,9 +345,9 @@ in-app cancellation.
   are mounted read-only; only `/tmp` and the R cache are writable.
 - There are no arbitrary server paths: every BAM comes from a Shiny upload and
   is validated by preflight.
-- ShinyProxy listens on `127.0.0.1` in the supplied configuration. Enable
-  ShinyProxy authentication (LDAP/OIDC/simple) or an authenticating reverse
-  proxy before exposing it.
+- ShinyProxy listens on `0.0.0.0:10904` in the supplied configuration. Enable
+  ShinyProxy authentication (LDAP/OIDC/simple) or restrict the port at the
+  host firewall before exposing it.
 
 ## 8. Troubleshooting
 
@@ -356,7 +356,7 @@ in-app cancellation.
 | Container exits immediately | `docker logs <id>`; `MAMAMIA_CONFIG` must point at a mounted file |
 | Configuration error card | run `tools/validate-config.R` on the mounted registry; paths are resolved relative to the YAML file |
 | `uvr: ... package(s) not installed` | the build did not finish `uvr sync --frozen`; rebuild without a cached layer |
-| Upload rejected before the app | the nginx body limit or `shiny.maxRequestSize`; raise both |
+| Upload rejected before the app | the ShinyProxy multipart limit or `MAMAMIA_MAX_REQUEST_SIZE`; raise both |
 | BAM too large to upload | slim it locally with [bamhusk](https://github.com/alermol/bamhusk), then upload the smaller BAM |
 | Container killed during a run | `container-memory-limit`; lower the resolution at run time |
 | App stopped while running | `heartbeat-timeout`/session timeout; raise them for long runs |

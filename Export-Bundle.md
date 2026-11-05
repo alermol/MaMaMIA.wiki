@@ -221,7 +221,7 @@ homology-group coordinates.
 
 | File | Contents |
 |---|---|
-| `run/provenance.json` | Full provenance: package and dependency versions, htslib, gcrank commit, uvr lock hash, config hash, parameters, profile, mask and calibration versions, timestamps, duration. |
+| `run/provenance.json` | Full provenance: application and dependency versions, htslib, gcrank commit, uvr lock hash, config hash, parameters, profile, mask and calibration versions, timestamps, duration. |
 | `run/config.yml` | The resolved registry used for the run. |
 | `run/parameters.csv` | Key analysis parameters. |
 | `run/profile-parameters.csv` | Every effective profile parameter, its default, and whether it changed. |
@@ -277,6 +277,4 @@ for genome-browser or downstream analysis when only passing calls are needed.
 8. Use `run/provenance.json` and `run/profile-parameters.csv` to reproduce the
    run.
 
-See [Results and Calls](Results-and-Calls) for interpretation and
-[Programmatic Use](Programmatic-Use) for the API that can write BEDPE files
-directly.
+See [Results and Calls](Results-and-Calls) for interpretation.

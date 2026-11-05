@@ -1,13 +1,14 @@
 # Getting Started
 
-MaMaMIA is a Shiny dashboard. You can use an instance provided by your
-deployment, run the production Docker image, or run the package from source.
+MaMaMIA is a self-hosted Shiny web service. You can use an instance provided
+by your deployment, run the production Docker image, or run the source checkout
+for development.
 
 | Route | Best for | What you need |
 |---|---|---|
 | Hosted dashboard | Most users | A browser and a BAM file |
 | Docker image | Reproducible local or server use | Docker, an assembly registry, and gcrank indexes |
-| Source checkout | Development and custom analysis | R 4.6.1, a C++23 compiler, and the package dependencies |
+| Source checkout | Development only | R 4.6.1, a C++23 compiler, and the pinned dependency set |
 
 The dashboard accepts one BAM per run. A BAM containing several samples is
 still one file; MaMaMIA reads the samples from the `@RG SM` tags.
@@ -30,7 +31,7 @@ sidebar setup.*
    The assembly summary previews the paired contigs and the window count at
    each allowed resolution.
 5. Keep the **Balanced** profile for a first run, or open **Advanced** to change
-   resolution, scoring, masking, or calibration.
+   resolution, scoring, and calibration.
 6. Press **Run analysis**. The footer log and the progress overlay report each
    pipeline stage.
 7. Explore the **Karyotype** and **Calls** tabs. Use **Export** for the result
@@ -73,53 +74,46 @@ Run it with the bundled demo registry:
 ```sh
 docker run --rm -p 3838:3838 \
   -e MAMAMIA_CONFIG=/srv/mamamia/config/assemblies.yml \
-  -v "$PWD/inst/extdata/bam-demo:/srv/mamamia/config:ro" \
+  -v "$PWD/data/bam-demo:/srv/mamamia/config:ro" \
   mamamia:0.1.0
 ```
 
 Open <http://127.0.0.1:3838/>. The image contains the bundled example data, so
 the **Example data** button works without a BAM. The demo registry and its
-gcrank index are mounted from `inst/extdata/bam-demo`; production deployments
-mount their own registry and indexes under `/srv/mamamia`.
+gcrank index are mounted from `data/bam-demo`; production deployments mount
+their own registry and indexes under `/srv/mamamia`.
 
 The same image can be started without ShinyProxy. ShinyProxy is only needed for
-the proxied multi-user deployment described in [Deployment](Deployment).
+the multi-user deployment described in [Deployment](Deployment).
 
 ## Run from source
 
-The repository pins R 4.6.1 and the full dependency set with `uvr`. From the
-repository root:
+The source checkout is for development. It is not installed as an R package:
+`app.R` sources the application modules and loads the compiled native library.
+
+From the repository root:
 
 ```sh
 uvr sync --frozen
 uvr activate --write-shim
 . .uvr/activate
-R CMD INSTALL .
+Rscript tools/build-native.R
 ```
 
-Then start the dashboard against the bundled example registry:
+Start the dashboard against the bundled demo registry:
 
 ```sh
-Rscript -e 'MaMaMIA::runMaMaMIA(
-  config = system.file("extdata", "example", "assemblies.yml",
-                       package = "MaMaMIA")
-)'
+MAMAMIA_CONFIG=$PWD/data/bam-demo/assemblies.yml \
+  Rscript -e 'shiny::runApp(".", host = "127.0.0.1", port = 3838)'
 ```
 
-To use the small synthetic BAM instead, point at the demo registry and upload
-`demo.bam` from the installed `extdata/bam-demo` directory:
+Open <http://127.0.0.1:3838/> and upload `data/bam-demo/demo.bam`, or press
+**Example data** to use the pre-computed result. For the example result, set
+`MAMAMIA_CONFIG=$PWD/data/example/assemblies.yml` instead.
 
-```sh
-Rscript -e 'MaMaMIA::runMaMaMIA(
-  config = system.file("extdata", "bam-demo", "assemblies.yml",
-                       package = "MaMaMIA")
-)'
-```
-
-If you do not use `uvr`, install the packages listed under `Imports` and the
-dashboard packages listed under `Suggests` (`shiny`, `bslib`, `DT`,
-`htmlwidgets`, `shinyWidgets`, `gridlayout`) before `R CMD INSTALL .`. The
-package requires R >= 4.6.0 and a C++23 compiler; `Rhtslib` supplies htslib.
+The source checkout requires R >= 4.6.0, a C++23 compiler, and `Rhtslib` for
+htslib. `uvr sync` installs the exact pinned set from `uvr.lock`; run
+`Rscript tests/run-tests.R` to verify the checkout.
 
 ![A BAM after preflight](images/dashboard-bam-loaded.png)
 

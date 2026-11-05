@@ -20,7 +20,6 @@
 
 - [Configuration Reference](Configuration-Reference)
 - [Method](Method)
-- [Programmatic Use](Programmatic-Use)
 - [Deployment](Deployment)
 
 **Project**

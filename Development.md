@@ -16,18 +16,17 @@ and release checks for MaMaMIA 0.1.0.
 
 | Path | Contents |
 |---|---|
-| `R/` | Package code and the Shiny application. |
+| `app.R` | Shiny entrypoint; loads the source application and starts the UI. |
+| `R/` | Application modules plus the source loader (`R/load.R`). |
 | `src/` | C++ htslib and gcrank wrappers, plus vendored gcrank. |
-| `inst/config/assemblies.example.yml` | Production registry example. |
-| `inst/extdata/bam-demo/` | Synthetic BAM, registry, and gcrank index for the demo. |
-| `inst/extdata/example/` | Pre-computed example result and registry. |
-| `inst/htmlwidgets/` | Karyotype htmlwidget JavaScript, CSS, and YAML. |
-| `inst/www/` | Logo, font, and font CSS. |
-| `man/` | Roxygen-generated help pages. |
+| `config/assemblies.example.yml` | Production registry example. |
+| `data/bam-demo/` | Synthetic BAM, registry, and gcrank index for the demo. |
+| `data/example/` | Pre-computed example result and registry. |
+| `www/htmlwidgets/` | Karyotype htmlwidget JavaScript and CSS. |
+| `www/` | Logo, font, and font CSS. |
 | `tests/testthat/` | Unit, integration, dashboard, and export tests. |
-| `tools/` | Registry validation, gcrank build, and fixture generators. |
-| `deployment/` | Dockerfile, ShinyProxy spec, nginx config, entrypoint, smoke test, patches. |
-| `vignettes/` | Package vignette. |
+| `tools/` | Native build, registry validation, gcrank build, and fixture generators. |
+| `deployment/` | Dockerfile, ShinyProxy spec, entrypoint, smoke test, patches. |
 | `test_data/` | Local real-data validation tree; large data may be gitignored. |
 
 ## Module map
@@ -92,18 +91,24 @@ covered by tests independently of Shiny.
 uvr sync --frozen
 uvr activate --write-shim
 . .uvr/activate
-R CMD INSTALL .
+Rscript tools/build-native.R
 ```
 
-The `.uvr` library includes the Suggests used by the dashboard and tests.
+`tools/build-native.R` substitutes the Rhtslib flags into `src/Makevars` and
+compiles `lib/MaMaMIA.so`. The application is loaded from source; there is no
+package installation step.
 
 ## Tests
 
 Run the test suite from the source tree:
 
 ```sh
-Rscript -e 'testthat::test_local()'
+Rscript tests/run-tests.R
 ```
+
+The runner loads the source application, rebuilds the native library when it is
+missing, and executes `tests/testthat/`. Pass a regular expression to run a
+subset, for example `Rscript tests/run-tests.R dashboard`.
 
 The suite covers:
 
@@ -121,20 +126,13 @@ The suite covers:
 JavaScript syntax check:
 
 ```sh
-node --check inst/htmlwidgets/mamamiaKaryotypeCard.js
-```
-
-Build and check the package:
-
-```sh
-R CMD build .
-R CMD check --no-manual MaMaMIA_0.1.0.tar.gz
+node --check www/htmlwidgets/mamamiaKaryotypeCard.js
 ```
 
 Registry validation:
 
 ```sh
-Rscript tools/validate-config.R inst/config/assemblies.example.yml
+Rscript tools/validate-config.R config/assemblies.example.yml
 ```
 
 Image smoke test:
@@ -151,8 +149,8 @@ profile at the end, so a missing fontconfig setup fails before the dashboard.
 
 | Fixture | Use |
 |---|---|
-| `inst/extdata/bam-demo/` | 20 kb synthetic contigs, 100-window demo, toy calibration. |
-| `inst/extdata/example/` | Pre-computed example result for the **Example data** button. |
+| `data/bam-demo/` | 20 kb synthetic contigs, 100-window demo, toy calibration. |
+| `data/example/` | Pre-computed example result for the **Example data** button. |
 | `test_data/ui-fixture/tiny-upload.bam` | 2 KB upload/preflight fixture. |
 | `test_data/ui-fixture/ui-multi.bam` | Multi-sample cohort fixture. |
 | `test_data/bam_files/` | Local real-data BAM panels. |
@@ -202,14 +200,13 @@ actually written; tests assert the inventory.
 
 ## Release checklist
 
-1. Update `DESCRIPTION` version.
-2. Update `NEWS.md` with the release entry.
-3. Update README and wiki links if the interface or deployment changed.
-4. Run `R CMD build` and `R CMD check --no-manual`.
-5. Run the image build and smoke test.
-6. Validate the production registry and its indexes.
-7. Refresh UI screenshots if the interface changed.
-8. Tag the release and publish the image and notes.
+1. Update `VERSION` and `.MaMaMIAPipelineVersion` together.
+2. Update README and wiki links if the interface or deployment changed.
+3. Run `Rscript tests/run-tests.R`.
+4. Run the image build and smoke test.
+5. Validate the production registry and its indexes.
+6. Refresh UI screenshots if the interface changed.
+7. Tag the release and publish the image.
 
 The wiki is a separate Git repository (`MaMaMIA.wiki`). Keep it in sync with
-the package, but do not include it in the package build.
+the application sources; it is not part of the image.

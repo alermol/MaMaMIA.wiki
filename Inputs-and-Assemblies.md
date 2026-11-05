@@ -15,9 +15,9 @@ and matches its header to a species pair from the assembly registry.
 | Samples | One BAM may contain several samples. Duplicate sample names across input BAMs are rejected. |
 | Size | The default total upload limit is 5 GiB (`server.max_total_bytes`). The browser checks first when a limit is published; the server checks again. |
 
-The dashboard accepts one file. The programmatic API can accept several BAMs
-when the registry raises `server.max_bams`, but the dashboard itself always
-uploads one file.
+The service accepts one BAM per run. `server.max_bams` remains part of the
+registry schema and bounds cohort inputs, but the upload path always submits a
+single file.
 
 ### How samples are resolved
 
@@ -74,8 +74,8 @@ targets; choose a matching pair or add the species/index to the registry.
 ### Upload limits and bamhusk
 
 The default limit is 5 GiB. The limit is enforced by the browser, Shiny
-(`shiny.maxRequestSize`), and the deployment reverse proxy and ShinyProxy
-settings. Raise all layers together if a deployment accepts larger files.
+(`MAMAMIA_MAX_REQUEST_SIZE`), and ShinyProxy's multipart settings. Raise all
+layers together if a deployment accepts larger files.
 
 For BAMs above the limit, slim the file locally with
 [bamhusk](https://github.com/alermol/bamhusk) before uploading:
@@ -106,8 +106,7 @@ assemblies. A species has:
 
 The dashboard asks for a **recipient species** and a **donor species** and
 derives an assembly from them. The two species must be different. The
-dashboard analyses every component declared for each selected species; the
-programmatic API can select a subset.
+dashboard analyses every component declared for each selected species.
 
 Contig lengths are read from the gcrank index, not from the YAML. Every
 configured contig must exist in an index, and every contig must be at least as
