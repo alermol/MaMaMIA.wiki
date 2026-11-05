@@ -219,9 +219,9 @@ A BAM with several `@RG SM` samples is one input file but a cohort analysis.
   knows the sample names.
 - The selector drives the karyotype, the Calls table, and the sample-level
   views in the Export tab.
-- The results bundle is a cohort ZIP: one folder per sample under `samples/`,
-  with cohort summaries, shared calibration, masks, tracks, and `run/`
-  metadata at the top level.
+- The results bundle is a cohort ZIP: one folder per sample at the archive
+  root, with cohort summaries, shared calibration, masks, tracks, and `run/`
+  metadata alongside them.
 - The Export tab also adds a cohort summary table and an all-samples BEDPE
   download.
 - Cohort mode uses median polish to remove the shared window effect and each

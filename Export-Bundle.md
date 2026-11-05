@@ -6,8 +6,8 @@ depends on the input:
 - **Single-sample BAM** — one bundle for the sample, named
   `mamamia-<sample>-results.zip`.
 - **Multi-sample BAM** — one cohort bundle, named
-  `mamamia-cohort-results.zip`, with a folder per sample and cohort summaries
-  at the top level.
+  `mamamia-results.zip`, with a folder per sample and cohort summaries at the
+  top level.
 
 The bundle is the authoritative record of a run. It contains every call, the
 calibration, the QC tables, the tracks, the karyotype images, the parameter
@@ -97,7 +97,7 @@ data; `README.txt` is generated from the files actually written.
 ## Multi-sample ZIP layout
 
 ```text
-mamamia-cohort-results/
+mamamia-results/
 ├── README.txt
 ├── report.html
 ├── cohort-summary.csv
@@ -133,56 +133,56 @@ mamamia-cohort-results/
 │   ├── reference-indexes.csv
 │   ├── samples.csv
 │   └── bams.csv
-└── samples/
-    ├── <sample-1>/
-    │   ├── README.txt
-    │   ├── report.html
-    │   ├── calls-full.csv
-    │   ├── calls-passing.csv
-    │   ├── calls-confident.csv
-    │   ├── calls-review.csv
-    │   ├── calls-summary.csv
-    │   ├── calls-by-group.csv
-    │   ├── calls-by-status.csv
-    │   ├── calls-by-copy-state.csv
-    │   ├── assignment-alternatives.csv
-    │   ├── calls-all.bedpe
-    │   ├── calls-passing.bedpe
-    │   ├── calls-confident.bedpe
-    │   ├── karyotype-current.svg
-    │   ├── karyotype-full.svg
-    │   ├── karyotype-confident.svg
-    │   ├── qc/
-    │   │   ├── metrics-summary.csv
-    │   │   ├── contig-summary.csv
-    │   │   ├── scores-summary.csv
-    │   │   ├── metrics-windows.csv.gz
-    │   │   ├── scores-windows.csv.gz
-    │   │   ├── component-evidence.csv
-    │   │   └── plots/
-    │   │       ├── coverage-by-group.png
-    │   │       ├── score-by-group.png
-    │   │       ├── score-profile.png
-    │   │       ├── depth-residuals.png
-    │   │       └── calls-by-class.png
-    │   └── tracks/
-    │       ├── calls-recipient.bed
-    │       ├── calls-donor.bed
-    │       └── breadth.bedGraph.gz
-    └── <sample-2>/
-        └── ...
+├── <sample-1>/
+│   ├── README.txt
+│   ├── report.html
+│   ├── calls-full.csv
+│   ├── calls-passing.csv
+│   ├── calls-confident.csv
+│   ├── calls-review.csv
+│   ├── calls-summary.csv
+│   ├── calls-by-group.csv
+│   ├── calls-by-status.csv
+│   ├── calls-by-copy-state.csv
+│   ├── assignment-alternatives.csv
+│   ├── calls-all.bedpe
+│   ├── calls-passing.bedpe
+│   ├── calls-confident.bedpe
+│   ├── karyotype-current.svg
+│   ├── karyotype-full.svg
+│   ├── karyotype-confident.svg
+│   ├── qc/
+│   │   ├── metrics-summary.csv
+│   │   ├── contig-summary.csv
+│   │   ├── scores-summary.csv
+│   │   ├── metrics-windows.csv.gz
+│   │   ├── scores-windows.csv.gz
+│   │   ├── component-evidence.csv
+│   │   └── plots/
+│   │       ├── coverage-by-group.png
+│   │       ├── score-by-group.png
+│   │       ├── score-profile.png
+│   │       ├── depth-residuals.png
+│   │       └── calls-by-class.png
+│   └── tracks/
+│       ├── calls-recipient.bed
+│       ├── calls-donor.bed
+│       └── breadth.bedGraph.gz
+└── <sample-2>/
+    └── ...
 ```
 
 Sample folders use a filesystem-safe form of the BAM `@RG SM` name. Characters
-outside `A-Z`, `a-z`, `0-9`, `.`, `_` and `-` become `-`; names that collide
-after sanitising get a numeric suffix (`-2`, `-3`, ...).
+outside `A-Z`, `a-z`, `0-9`, `.`, `_` and `-` become `-`. A name that collides
+with another sample, or with a top-level entry such as `run/`, `qc/` or
+`report.html`, gets a numeric suffix (`-2`, `-3`, ...).
 
 ### What lives where
 
 | Location | Scope |
 |---|---|
 | `cohort-summary.csv`, `calls-*.csv`, `calls-*.bedpe`, `report.html` | Whole cohort |
-| `samples/<sample>/calls-*.csv`, BEDPE, karyotypes, tracks, `qc/` | One sample |
+| `<sample>/calls-*.csv`, BEDPE, karyotypes, tracks, `qc/` | One sample |
 | `run/` | Whole run; written once |
 | `qc/calibration.csv`, `qc/masks-*`, `qc/plots/*` | Whole run; written once |
 | `tracks/masks.bed` | Whole run; written once |
@@ -347,7 +347,7 @@ For a cohort bundle:
 2. Use `cohort-summary.csv` to compare samples.
 3. Use `calls-all.csv` or `calls-passing.csv` for cross-sample tables; both
    carry `sample_name`.
-4. Open `samples/<sample>/report.html` for one sample's karyotype and QC.
+4. Open `<sample>/report.html` for one sample's karyotype and QC.
 5. Use the sample folder's `calls-full.csv`, `qc/`, and `tracks/` for
    sample-specific checks.
 6. Use `run/provenance.json` and `run/config.yml` to reproduce the run.
