@@ -43,7 +43,7 @@ The footer shows one of:
 |---|---|
 | `WAITING` | No BAM or example data is selected. |
 | `PREFLIGHT OK` | The BAM matches the selected assembly and is ready to run. |
-| `BAM too large` | The file exceeds the upload limit; slim it with bamhusk. |
+| `BAM too large` | The file exceeds the ShinyProxy upload limit; slim it with bamhusk. |
 | `Needs assembly` | The BAM header does not match the selected species pair. |
 | `Preflight failed` | See the calculation log and the recovery card in the sidebar. |
 
@@ -84,7 +84,10 @@ gcrank index are mounted from `data/bam-demo`; production deployments mount
 their own registry and indexes under `/srv/mamamia`.
 
 The same image can be started without ShinyProxy. ShinyProxy is only needed for
-the multi-user deployment described in [Deployment](Deployment).
+the multi-user deployment described in [Deployment](Deployment). A direct
+container run has no application-level BAM size cap: the registry
+`server.max_total_bytes` is ignored and `shiny.maxRequestSize` is `Inf`, so
+uploads are bounded only by the host's free disk space.
 
 ## Run from source
 
@@ -128,7 +131,7 @@ Assembly, and Advanced panels become available.*
   Extra unplaced contigs are ignored.
 - Read groups have unique `@RG ID` values and an `SM` sample tag. A BAM with no
   read groups falls back to one sample named after the file.
-- The file is within the deployment upload limit. Use
+- Under ShinyProxy, the file is within the deployment upload limit. Use
   [bamhusk](https://github.com/alermol/bamhusk) locally if it is not.
 - The selected recipient and donor species are different.
 

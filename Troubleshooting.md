@@ -31,8 +31,9 @@ The same error taxonomy appears in the recovery card and the server log.
 
 ### The upload is rejected immediately
 
-The browser-side check compares the file size with `server.max_total_bytes`.
-Slim the BAM with [bamhusk](https://github.com/alermol/bamhusk):
+Under ShinyProxy, the browser-side check compares the file size with
+`server.max_total_bytes`. Slim the BAM with
+[bamhusk](https://github.com/alermol/bamhusk):
 
 ```sh
 husk --drop-seq -@ 8 input.bam output.bam
@@ -81,8 +82,9 @@ or merge the files intentionally.
 
 ### `Too many BAM files` or `Total BAM size exceeds`
 
-The registry's `server.max_bams` or `server.max_total_bytes` is lower than the
-input. The service uploads one file; raise the limit only for larger BAMs.
+The registry's `server.max_bams` or, under ShinyProxy,
+`server.max_total_bytes` is lower than the input. The service uploads one file;
+raise the limit only for larger BAMs.
 
 ### `Could not build a CSI index` / `directory is not writable`
 
@@ -310,6 +312,7 @@ Raise all three limits together:
 
 | Layer | Setting |
 |---|---|
+| Registry | `server.max_total_bytes` |
 | Shiny | `MAMAMIA_MAX_REQUEST_SIZE` in `app.R` |
 | ShinyProxy | `spring.servlet.multipart.*` and `server.undertow.max-http-post-size` |
 

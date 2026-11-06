@@ -304,17 +304,26 @@ connects to the app container on port 3838. Enable ShinyProxy authentication
 (LDAP/OIDC/simple) or restrict the listener at the host firewall before
 exposing it outside the host.
 
-Two limits must stay consistent:
+Upload caps are enforced only in the ShinyProxy deployment. ShinyProxy sets
+`MAMAMIA_DEPLOYMENT_MODE=shinyproxy`; the dashboard then enforces the registry
+`server.max_total_bytes`, and `app.R` applies `MAMAMIA_MAX_REQUEST_SIZE`. A
+direct container run ignores `server.max_total_bytes`, sets
+`shiny.maxRequestSize` to `Inf`, and is bounded only by the host's free disk
+space.
+
+The ShinyProxy deployment has three settings that must stay consistent:
 
 | Layer | Setting | Default |
 |---|---|---|
+| Registry | `server.max_total_bytes` | 5 GiB |
 | Shiny | `MAMAMIA_MAX_REQUEST_SIZE` in `app.R` | 5 GiB |
 | ShinyProxy | `spring.servlet.multipart.*` and `server.undertow.max-http-post-size` | 6 GB file / 7 GB request / unlimited |
 
-Raise both together when the registry allows larger cohorts. A high-resolution
-multi-sample run can take tens of minutes; the ShinyProxy `heartbeat-timeout`
-is 10 minutes and the session timeout is 12 hours. The analysis is synchronous,
-so the R session blocks during a run; there is no in-app cancellation.
+Raise all three together when the registry allows larger cohorts. A
+high-resolution multi-sample run can take tens of minutes; the ShinyProxy
+`heartbeat-timeout` is 10 minutes and the session timeout is 12 hours. The
+analysis is synchronous, so the R session blocks during a run; there is no
+in-app cancellation.
 
 ## 6. Resources and concurrency
 

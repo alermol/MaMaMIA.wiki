@@ -66,7 +66,7 @@ result tabs expose the karyotype, calls, and exports.*
 | Version | 0.1.0 |
 | License | GPL (>= 3) |
 | Input | One coordinate-sorted BAM per run; multi-sample BAMs are one file |
-| Default upload limit | 5 GiB, configurable with `server.max_total_bytes` |
+| Upload limit | 5 GiB under ShinyProxy; none in a direct container |
 | Assemblies | Species registry version 2 with gcrank GC indexes |
 | Dashboard | Shiny app with Karyotype, Calls, and Export tabs |
 | Runtime | R >= 4.6.0, C++23 |

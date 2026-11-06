@@ -13,7 +13,7 @@ and matches its header to a species pair from the assembly registry.
 | Targets | Every configured donor and recipient contig must be present in `@SQ` with the exact configured length. Extra unplaced contigs are ignored. |
 | Read groups | Every `@RG` line needs both `ID` and `SM`; IDs must be unique. Several read groups may share one sample. A BAM with no `@RG` line falls back to one sample named after the file basename without `.bam`. |
 | Samples | One BAM may contain several samples. Duplicate sample names across input BAMs are rejected. |
-| Size | The default total upload limit is 5 GiB (`server.max_total_bytes`). The browser checks first when a limit is published; the server checks again. |
+| Size | Under ShinyProxy the default total upload limit is 5 GiB (`server.max_total_bytes`). The browser checks first when a limit is published; the server checks again. A direct container run has no application-level size limit. |
 
 The service accepts one BAM per run. `server.max_bams` remains part of the
 registry schema and bounds cohort inputs, but the upload path always submits a
@@ -73,9 +73,14 @@ targets; choose a matching pair or add the species/index to the registry.
 
 ### Upload limits and bamhusk
 
-The default limit is 5 GiB. The limit is enforced by the browser, Shiny
-(`MAMAMIA_MAX_REQUEST_SIZE`), and ShinyProxy's multipart settings. Raise all
-layers together if a deployment accepts larger files.
+Under ShinyProxy the default limit is 5 GiB. It is enforced by the browser,
+the registry (`server.max_total_bytes`), Shiny (`MAMAMIA_MAX_REQUEST_SIZE`),
+and ShinyProxy's multipart settings. Raise all layers together if the
+deployment accepts larger files.
+
+A direct container run ignores `server.max_total_bytes`, sets
+`shiny.maxRequestSize` to `Inf`, and is bounded only by the host's free disk
+space.
 
 For BAMs above the limit, slim the file locally with
 [bamhusk](https://github.com/alermol/bamhusk) before uploading:

@@ -99,10 +99,12 @@ threshold for its mode and length bin.
 | Key | Default | Meaning |
 |---|---|---|
 | `max_bams` | `1` | Maximum BAM files in one cohort input. The service uploads one file per run. |
-| `max_total_bytes` | `5368709120` (5 GiB) | Total input size limit. Also drives the browser-side upload check. |
+| `max_total_bytes` | `5368709120` (5 GiB) | Total input size limit. Enforced only when `MAMAMIA_DEPLOYMENT_MODE=shinyproxy`; a direct container run ignores it. Also drives the browser-side upload check when active. |
 
-When raising the upload limit, raise `MAMAMIA_MAX_REQUEST_SIZE` and the
-ShinyProxy multipart limits together. See [Deployment](Deployment).
+When raising the upload limit, raise `server.max_total_bytes`,
+`MAMAMIA_MAX_REQUEST_SIZE` and the ShinyProxy multipart limits together. A
+direct container run has no application-level size cap. See
+[Deployment](Deployment).
 
 ## `species`
 
