@@ -1,6 +1,6 @@
 # Inputs and Assemblies
 
-MaMaMIA is BAM-first. The dashboard accepts one coordinate-sorted BAM per run
+MaMaMIA analyses BAM files. The dashboard accepts one coordinate-sorted BAM per run
 and matches its header to a species pair from the assembly registry.
 
 ## BAM requirements

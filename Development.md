@@ -33,7 +33,7 @@ and release checks for MaMaMIA 0.1.0.
 
 | Module | Responsibility |
 |---|---|
-| `R/app-bam.R` | BAM-first launcher: state, upload, staging, preflight UI, sidebar, run orchestration, cohort summary, dashboard layout and CSS. |
+| `R/app-bam.R` | Launcher and dashboard: state, upload, staging, preflight UI, sidebar, run orchestration, cohort summary, dashboard layout and CSS. |
 | `R/dashboard.R` | Explorer module: filters, calls table, karyotype payload, downloads, `exploreIntrogressions()`. |
 | `R/config.R` | Version 2 registry parsing, path resolution, validation, species/assembly resolution. |
 | `R/preflight.R` | BAM preflight table, limits, sample/size checks. |
@@ -120,7 +120,7 @@ The suite covers:
 - karyotype payload and static SVG behavior;
 - profiles and provenance;
 - export bundle contents, checksums, and column inventory;
-- the BAM-first dashboard, uploads, filters, and downloads;
+- the dashboard, uploads, filters, and downloads;
 - integration and real-data-gated tests.
 
 JavaScript syntax check:

@@ -94,7 +94,7 @@ session temp; it never indexes the source upload directory.
 
 ### `Unsupported input format` for a SAM or CRAM
 
-Convert to BAM first:
+Convert to BAM before uploading:
 
 ```sh
 samtools view -b -o sample.bam sample.sam
