@@ -48,7 +48,7 @@ information.
 |---|---|---|
 | Class title | `class` | `substitution`, `addition`, `deletion`, `complex` or `other`. The class colour is also the card accent. |
 | Status pill | `class_status`; `class_confidence` is mapped to the same levels when the status is absent | `confident`, `ambiguous` or `needs_review`. |
-| Context line | `sample`, `group`, caller coordinates | Sample name, chromosome group and donor span. |
+| Context line | `sample`, `group`, caller coordinates | Sample name, chromosome group and the donor span for donor-supported calls, otherwise the call span. |
 
 The status pill describes confidence in the class, not confidence in the
 recipient placement. A call can be `confident` as a substitution but still have
@@ -58,12 +58,18 @@ an `ambiguous` assignment.
 
 | Row | Source fields | Meaning |
 |---|---|---|
-| `Recipient` | `recipient_chr_name`, `recipient_group`, `recipient_start_bp`, `recipient_end_bp` | Assigned recipient contig and interval. Shows `no host` when `recipient_assignment` is `no_recipient_loss`. |
-| `Donor` | `donor_chr_name`, `donor_group`, `donor_start_bp`, `donor_end_bp` | Donor contig and interval. |
-| `Relation` | `cross_group`, `recipient_assignment` | `same group`, `cross-group`, or `not placed`. |
-| `Assignment` | `recipient_assignment`, `recipient_margin` | Placement state and, when finite, the margin over the next candidate. |
+| `Recipient` | `recipient_chr_name`, `recipient_group`, `recipient_start_bp`, `recipient_end_bp` | Assigned recipient contig and interval. Shown only when the call has recipient support. A deletion has recipient support; an addition does not. |
+| `Donor` | `donor_chr_name`, `donor_group`, `donor_start_bp`, `donor_end_bp` | Donor contig and interval. Shown only when the call has donor support. A deletion has no donor segment. |
+| `Relation` | `cross_group`, `recipient_assignment` | `same group`, `cross-group`, or `not placed`. Shown only when both sides have support. |
+| `Assignment` | `recipient_assignment`, `recipient_margin` | Placement state and, when finite, the margin over the next candidate. Shown only when the call has recipient support. |
 | `Group class` | `class_group`, `class` | Shown only when assignment changed the class. For example, `addition → substitution`. |
-| `Alternative` | `recipient_alternative` | Shown only when the assignment is `ambiguous` and another host exists. |
+| `Alternative` | `recipient_alternative` | Shown only when the call has recipient support, the assignment is `ambiguous`, and another host exists. |
+
+When neither side has support, the block says `No donor or recipient segment
+assigned.` The donor fields are still stored for a deletion because they give
+the homologous donor interval used for placement, but the tooltip does not
+present them as donor evidence. The reciprocal rule applies to the recipient
+fields of an addition.
 
 Assignment labels:
 
@@ -99,9 +105,9 @@ its condition holds.
 
 | Chip | Source | Condition |
 |---|---|---|
-| `class high`, `class moderate`, `class low` | `class_confidence` | Always when the column is present. |
-| `donor`, `recipient`, `donor+recipient`, `none` | `class_evidence` | Always when the column is present. Compound calls append the reason, for example `donor+recipient; total imbalance`. |
-| `balanced`, `gain`, `loss`, `compound`, `neutral` | `copy_state` | Always when the column is present. |
+| `class confidence high`, `class confidence moderate`, `class confidence low` | `class_confidence` | Always when the column is present. |
+| `evidence donor`, `evidence recipient`, `evidence donor+recipient`, `evidence none` | `class_evidence` | Always when the column is present. Compound calls append the reason, for example `evidence donor+recipient; total imbalance`. |
+| `copy balanced`, `copy gain`, `copy loss`, `copy compound`, `copy neutral` | `copy_state` | Always when the column is present. |
 | `total gain`, `total loss` | `total_evidence` | Only when total evidence is not `neutral`. |
 | `components heterogeneous` | `component_status` | Only when the value is `heterogeneous`. |
 | `low mappability` | `mappability_status` | Only when the value is `low`. |
@@ -120,23 +126,25 @@ the BAM-derived high-MAPQ fraction is below 0.5.
 | `Copies` | `affected_copies`, `recipient_copy_number` | Affected copies, for example `2 of 2 copies`. Shows `unavailable` when no copy count is estimated. |
 | `Estimated fraction` | `affected_fraction` | Affected fraction of recipient copies, as a percentage. |
 | `Estimated donor copies` | `donor_copies` | Relative donor-copy estimate when finite. |
-| `Confidence` | `dosage_confidence` | `high`, `moderate`, `low` or `unavailable`. |
+| `Confidence` | `dosage_confidence` | `high`, `moderate` or `low`; the row is omitted when the value is `unavailable`. |
 
 Dosage is relative to the registry copy number. It is not an absolute
 copy-number measurement. The fraction and donor-copy rows are labelled
 `Estimated` because they are continuous estimates; only `Copies` is rounded to
 an integer. For an addition, `Copies` comes from the donor-copy estimate. For a
 deletion without donor support, it comes from the recipient loss fraction at
-lower confidence.
+lower confidence. When no dosage value is available, the block says
+`Dosage not estimated for this call` instead of showing placeholder rows.
 
 ## Geometry
 
 | Row | Source | Meaning |
 |---|---|---|
-| `Donor width` | `width_bp` | Width of the donor segment. |
-| `Recipient run` | `recipient_deletion_width_bp` | Width of the recipient deletion run used for assignment. |
-| `Overlap` | `recipient_width_overlap` | Reciprocal overlap of donor and recipient intervals in contig-fraction space. |
-| `Width ratio` | `recipient_fraction_ratio` | Donor fraction divided by recipient-run fraction. |
+| `Donor width` | `width_bp` | Width of the donor segment. Shown when the call has donor support. |
+| `Call width` | `width_bp` | Width of the group-level call. Shown instead of `Donor width` when the call has no donor support, for example a deletion. |
+| `Recipient run` | `recipient_deletion_width_bp` | Width of the recipient deletion run used for assignment. Shown when the call has recipient support. |
+| `Overlap` | `recipient_width_overlap` | Reciprocal overlap of donor and recipient intervals in contig-fraction space. Shown only when both sides have support. |
+| `Width ratio` | `recipient_fraction_ratio` | Donor fraction divided by recipient-run fraction. Shown only when both sides have support. |
 
 The whole block is omitted when none of these fields is finite. Width ratio and
 overlap are the values used to decide whether a donor/recipient pair has
