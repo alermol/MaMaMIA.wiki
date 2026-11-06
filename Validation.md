@@ -131,7 +131,7 @@ the patch in `deployment/patches/`.
 - Three independent `Sq58` runs produced identical call tables.
 - The full test suite at validation time: 1,951 passed, 0 failed, 10 skipped
   (real-data-gated tests).
-- The source test suite passes without an installed R package (`Rscript tests/run-tests.R`).
+- The source test suite passes (`Rscript tests/run-tests.R`).
 - Edge cases: 16/16 passed, including BAI-only warning, duplicate samples,
   missing `SM`, unsorted BAM, wrong assembly, `max_bams`, `max_total_bytes`,
   two read groups with one sample, header-only BAM, stale/corrupt CSI rebuild,

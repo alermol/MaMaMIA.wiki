@@ -88,8 +88,8 @@ the multi-user deployment described in [Deployment](Deployment).
 
 ## Run from source
 
-The source checkout is for development. It is not installed as an R package:
-`app.R` sources the application modules and loads the compiled native library.
+The source checkout is for development. `app.R` sources the application modules
+and loads the compiled native library.
 
 From the repository root:
 

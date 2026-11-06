@@ -7,8 +7,7 @@ introgressions from Genotyping-by-Sequencing (GBS) mapping data. Upload a
 coordinate-sorted BAM, choose a recipient and a donor species, run the analysis,
 and explore the results as an interactive karyotype, a sortable call table, and
 a downloadable result bundle. It is deployed as a Docker image under ShinyProxy
-or as a standalone container; it is not an R package and has no separate
-programmatic API.
+or as a standalone container.
 
 The method is ploidy-agnostic. A donor and a recipient may each contribute any
 number of components, and homoeologs are compared within chromosome groups.

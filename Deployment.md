@@ -173,8 +173,8 @@ From the repository root:
 docker build -f deployment/Dockerfile -t mamamia:0.1.0 .
 ```
 
-If the build host cannot reach `bioconductor.org`, pass a mirror (the package
-checksums still come from the committed lockfile):
+If the build host cannot reach `bioconductor.org`, pass a mirror (the
+dependency checksums still come from the committed lockfile):
 
 ```sh
 docker build --network=host \
@@ -355,7 +355,7 @@ so the R session blocks during a run; there is no in-app cancellation.
 |---|---|
 | Container exits immediately | `docker logs <id>`; `MAMAMIA_CONFIG` must point at a mounted file |
 | Configuration error card | run `tools/validate-config.R` on the mounted registry; paths are resolved relative to the YAML file |
-| `uvr: ... package(s) not installed` | the build did not finish `uvr sync --frozen`; rebuild without a cached layer |
+| uvr reports missing dependencies | the build did not finish `uvr sync --frozen`; rebuild without a cached layer |
 | Upload rejected before the app | the ShinyProxy multipart limit or `MAMAMIA_MAX_REQUEST_SIZE`; raise both |
 | BAM too large to upload | slim it locally with [bamhusk](https://github.com/alermol/bamhusk), then upload the smaller BAM |
 | Container killed during a run | `container-memory-limit`; lower the resolution at run time |

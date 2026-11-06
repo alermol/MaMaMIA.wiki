@@ -284,7 +284,7 @@ calls, and bundle. The cohort BEDPE includes every sample.
 Check `docker logs`. `MAMAMIA_CONFIG` must point at a mounted file. The
 entrypoint stops when it is unset or missing.
 
-### `uvr: package(s) not installed`
+### uvr reports missing dependencies
 
 The build did not finish `uvr sync --frozen`. Rebuild without a stale layer.
 

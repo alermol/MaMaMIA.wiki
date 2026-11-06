@@ -8,7 +8,7 @@ and release checks for MaMaMIA 0.1.0.
 - R 4.6.1 (`.r-version` and `uvr.toml`).
 - A C++23 compiler; the Docker image uses GCC 14 on Debian trixie.
 - `Rhtslib` for htslib.
-- `uvr` for the pinned R and package set.
+- `uvr` for the pinned R and dependency set.
 - Node.js only for the JavaScript syntax check.
 - Docker for the production image and smoke test.
 
@@ -96,7 +96,7 @@ Rscript tools/build-native.R
 
 `tools/build-native.R` substitutes the Rhtslib flags into `src/Makevars` and
 compiles `lib/MaMaMIA.so`. The application is loaded from source; there is no
-package installation step.
+separate installation step.
 
 ## Tests
 
