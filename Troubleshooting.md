@@ -229,8 +229,10 @@ translocation candidate, not a confirmed translocation. Check
 ### A call has `no host`
 
 The call has no recipient deletion to anchor placement
-(`recipient_assignment = "no_recipient_loss"`). It may be an addition. The
-karyotype can show it on an added donor chromosome.
+(`recipient_assignment = "no_recipient_loss"`). A passing donor-only addition is
+still placed on an added donor chromosome and remains visible with Hide
+unplaced on. A neutral call with no added-donor placement is unplaced and is
+hidden by default.
 
 ### `components heterogeneous`
 
@@ -263,16 +265,20 @@ or example. Read the message under the button and the footer.
 ### The result bundle download fails
 
 - Ensure the run finished and a result is loaded.
-- The bundle uses the system `zip` command. The production image installs
-  `zip`; a custom image may not.
+- The bundle uses `7z` (Debian `7zip`, or `7zz`/`7za`). The production image
+  installs it; a custom image may not.
 - Check free space in the session temp directory and the download path.
 - A partial ZIP is not left behind; the archive is written atomically.
+- An unchanged view reuses the session's cached ZIP. Change the sample, mode,
+  filters, or hide switches to generate a new archive.
 
 ### The Calls table looks empty after filtering
 
-Clear the class/status/copy/confidence pickers, set minimum width to 0, and turn
-off **Passing only** if you want non-passing calls. The group filter is cleared
-by clicking the karyotype background.
+The table lists only calls rendered in the current karyotype. Clear the
+class/status/copy/confidence pickers, set minimum width to 0, turn off
+**Passing only** for non-passing rendered calls, and turn off **Hide unplaced**
+to include calls with no placed position. The group filter is cleared by
+clicking the karyotype background.
 
 ### The wrong sample is shown
 

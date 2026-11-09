@@ -14,29 +14,31 @@ number of components, and homoeologs are compared within chromosome groups.
 
 ![MaMaMIA dashboard showing the interactive karyotype](images/dashboard-overview.png)
 
-*The Karyotype tab after a run on the bundled example data. The sidebar keeps
-the input, analysis profile, assembly, and advanced controls together; the
-result tabs expose the karyotype, calls, and exports.*
+*The Karyotype tab after a run on the bundled example data. One bar is drawn
+per chromosome; the sidebar keeps input, profile, assembly, and advanced
+controls together. Hide deletions and Hide unplaced sit beside the plot mode.*
 
 ## What MaMaMIA does
 
-- **Reads one BAM per run.** Multi-sample BAMs are read through their `@RG SM`
-  tags.
-- **Pairs species at run time.** The registry declares role-free species; the
-  dashboard asks for a recipient and a donor and pairs their contigs by
-  chromosome group.
-- **Scores breadth and depth.** Exact-N windows, GC correction, paired
-  donor/recipient log-ratios, optional donor-only scoring, and per-component
-  aggregation support diploid through hexaploid designs.
-- **Calls and places events.** CBS segmentation, length-stratified empirical
-  calibration, class assignment, recipient placement, and relative dosage
-  estimates produce a reviewable call set.
-- **Explains every call.** The karyotype tooltip reports class, status,
-  placement, evidence, confidence, geometry, and dosage; the call table exposes
-  every diagnostic field.
-- **Exports a reproducible bundle.** One ZIP contains call tables, BEDPE and
-  BED tracks, karyotype SVGs, QC plots, calibration tables, provenance, and a
-  self-contained HTML report.
+MaMaMIA reads one BAM per run. A multi-sample BAM is still one file; the samples
+come from its `@RG SM` tags. The registry lists species without fixed roles, and
+the dashboard asks which side is the recipient and which is the donor. Contigs
+are paired by chromosome group, so the same registry can handle diploid through
+hexaploid designs.
+
+The scoring path uses exact-N windows, GC correction, and paired donor/recipient
+log-ratios. Donor-only scoring is available when recipient depth is unstable.
+CBS segmentation, length-stratified calibration, class assignment, and recipient
+placement turn the score profile into a call set.
+
+The karyotype draws one bar per chromosome. Deleted recipients, added donors, and
+neutral unplaced donors have separate states. Hide deletions and Hide unplaced
+control the current view, and the Calls table follows what the karyotype
+actually renders.
+
+The result bundle contains the call tables, BEDPE and BED tracks,
+current/full/confident/actual karyotype SVGs, QC plots, calibration tables,
+provenance, and a self-contained HTML report.
 
 ## Documentation map
 
@@ -79,6 +81,6 @@ result tabs expose the karyotype, calls, and exports.*
 - Issues: <https://github.com/alermol/MaMaMIA/issues>
 - bamhusk (BAM slimming): <https://github.com/alermol/bamhusk>
 
-Screenshots in this wiki were captured from the dashboard. Result screens use
-the bundled example data; the start and BAM-ready screens show the empty and
-preflight states.
+Screenshots in this wiki were captured from the dashboard using the bundled
+example data. The start screen shows the empty state; the ready screen shows the
+preflight state before the run.

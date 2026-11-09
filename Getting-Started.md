@@ -55,8 +55,8 @@ pipeline stages. It needs no BAM mount and no server-side data directory.
 - The profile is fixed to **Balanced** and the resolution is fixed at 1,000
   windows per chromosome.
 - The example shows substitutions, additions, deletions, complex calls, added
-  donor chromosomes, and deleted recipient chromosomes across eight chromosome
-  groups.
+  donor chromosomes, deleted recipient chromosomes, and the Hide controls
+  across eight chromosome groups. Each configured chromosome is one bar.
 - Press **Clear example data** to return to the upload state.
 
 Use the example to learn the interface before working with real data.
@@ -118,10 +118,11 @@ The source checkout requires R >= 4.6.0, a C++23 compiler, and `Rhtslib` for
 htslib. `uvr sync` installs the exact pinned set from `uvr.lock`; run
 `Rscript tests/run-tests.R` to verify the checkout.
 
-![A BAM after preflight](images/dashboard-bam-loaded.png)
+![Example data after preflight](images/dashboard-bam-loaded.png)
 
-*After a successful upload, the footer reports `PREFLIGHT OK` and the Analysis,
-Assembly, and Advanced panels become available.*
+*After the bundled example loads, the footer reports `PREFLIGHT OK` and the
+Analysis, Assembly, and Advanced panels become available. A BAM upload uses the
+same ready state.*
 
 ## First real BAM checklist
 

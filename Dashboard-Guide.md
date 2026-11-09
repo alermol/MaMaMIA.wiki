@@ -92,7 +92,7 @@ Every profile parameter is editable under **Advanced**:
 | Scoring | Donor aggregation | `Max`, `Mean`, or `Sum` across donor components. `Max` is the default. |
 | Scoring | Minimum MAPQ | Reads below this mapping quality are excluded. |
 | Calibration | FDR | Target false discovery rate for segment thresholds. |
-| Calibration | Five length-bin floors | Minimum mean score for a call in each length bin. |
+| Calibration | Length-bin floors | One minimum mean score per declared length bin. The bundled registry has five bins. |
 | Calibration | Minimum length (Mb) | Calls shorter than this are excluded. |
 | Calibration | Merge gap (windows) | Largest gap between positive segments that may be merged. |
 | Controls | Calibration controls | Samples used only to estimate the cohort null. Empty pools every sample. |
@@ -149,15 +149,22 @@ not removed, in other groups.
 
 ## Karyotype tab
 
-The karyotype is a vertical, group-aware view of the recipient assembly plus
-any full-chromosome donor additions.
+The karyotype is a vertical, group-aware view of the recipient assembly plus any
+donor chromosomes placed by calls. Each chromosome is drawn once.
 
 - **Heatmap** mode colors each window by its score.
-- **Calls** mode draws the called segments and labels the classes.
+- **Calls** mode draws the called segments and the class legend.
+- **Hide deletions** removes deleted recipients and splices partial deletion
+  intervals out of the remaining bar. Its counter reports omitted segments.
+- **Hide unplaced** is on by default. It hides calls that cannot be placed on a
+  recipient or added donor bar. Donor-only additions remain visible.
 - **Current view** downloads an SVG with the active filters and selected group.
-- **Full view** downloads an SVG with every call for the sample, ignoring
-  filters.
+- **Full view** downloads an SVG with every renderable call for the sample.
 - **Tooltip help** opens the in-app field guide.
+
+When **Hide unplaced** is off, unplaced calls appear on neutral grey
+**Unplaced donor** bars in Calls mode, or zero-coverage bars in Heatmap mode.
+The counter reports how many are shown.
 
 Hover a chromosome to open the call card or the chromosome card. The card is
 described in detail in [Karyotype Tooltips](Karyotype-Tooltips).
@@ -166,30 +173,37 @@ described in detail in [Karyotype Tooltips](Karyotype-Tooltips).
 
 *A call card on the example data. The header gives the class and status, the
 placement block names the recipient and donor intervals, and the evidence and
-dosage blocks explain the call.*
+geometry blocks explain the call.*
 
 ## Calls tab
 
-The Calls tab shows a brief table of passing calls by default:
+The Calls tab shows only the calls rendered in the current karyotype. It is not a
+separate filtered copy of the full call table.
+
+By default it shows passing calls that are placed on a recipient chromosome or
+an added donor chromosome:
 
 `Group`, `Class`, `Copy state`, `Status`, `Recipient`, `Donor`, `Placement`,
 `Group start`, `Group end`, `Width`, `Pass`.
 
-- **Additional columns** adds any diagnostic field, including scores,
-  residuals, component spread, MAPQ, calibration, assignment, dosage, and
-  geometry. Hover a column heading for its description.
+- **Additional columns** adds diagnostics such as scores, residuals, component
+  spread, MAPQ, calibration, assignment, and geometry. Hover a column heading
+  for its description.
 - Click a heading to sort; Shift-click to sort by several columns; click again
   to clear.
-- **Select visible** selects every row in the current filter; **Clear** clears
-  the selection.
-- **Download selected BEDPE** exports the selected visible calls.
-- Turn off **Passing only** to inspect calls that failed calibration. The full
-  table is always in the result bundle.
+- **Select visible** selects every row in the current rendered set; **Clear**
+  clears the selection.
+- **Download selected BEDPE** exports the selected rendered calls.
+- Turn off **Passing only** to include non-passing calls that are still rendered.
+- Unplaced calls appear only when **Hide unplaced** is off. Donor-only additions
+  remain visible even with the switch on.
+
+The full, passing, review, and confident tables remain in the result bundle.
 
 ![The Calls tab](images/dashboard-calls.png)
 
-*The brief call table. The column picker adds diagnostics without leaving the
-page.*
+*The rendered call table. The note above the table explains that unplaced calls
+are not placed on the karyotype.*
 
 ## Export tab
 
@@ -208,8 +222,11 @@ Its **Additional columns** picker works like the Calls table.
 
 The results bundle always contains every sample in the run, with one folder
 per sample and run-wide results at the top level. The active view filters
-affect `karyotype-current.svg`; the full and confident SVGs are built
-independently. See [Export Bundle](Export-Bundle).
+affect `karyotype-current.svg`; the full, confident, and actual-view SVGs are
+built independently. See [Export Bundle](Export-Bundle).
+
+Repeated downloads with unchanged sample, plot mode, filters, and hide switches
+reuse the session's cached ZIP. Change a view setting to generate a new archive.
 
 ![The Export tab](images/dashboard-export.png)
 

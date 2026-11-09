@@ -15,24 +15,28 @@ tables that the export bundle writes.
 | `windows` | one row per contig window | Exact-N window coordinates, group, component, role, copy number |
 | `gc` | one row per window | Reference GC aligned to the window grid |
 | `metrics` | one row per sample × window | Count, covered bases, breadth, GC, MAPQ fraction, lambdas |
-| `scores` | one row per sample × group × window | Score, residuals, component evidence, MAPQ fraction, copy estimates |
+| `scores` | one row per sample × group × window | Score, residuals, component evidence, MAPQ fraction |
 | `masks` | one row per group window | Mask probability, posterior, decision, source, version |
 | `calibration` | one row per mode × length bin | Control count, empirical quantile, threshold, FDR, version |
-| `calls` | one row per segment | Class, status, placement, dosage, evidence, calibration, coordinates |
+| `calls` | one row per segment | Class, status, placement, evidence, calibration, coordinates |
 | `provenance` | one | Versions, parameters, profile, config hash, mask/calibration versions, duration |
 
 The call table is the primary review surface. Full column descriptions are in
 [Call Fields](Call-Fields); the rest of this page explains how to read them.
 
+The dashboard Calls tab is narrower than the full result: it lists only calls
+that are rendered in the current karyotype. Calls that cannot be placed on a
+recipient or added donor bar appear only when **Hide unplaced** is off. The full
+result tables in the bundle always retain every call.
+
 ## The four questions
 
-A call answers four separate questions. Keep them separate during review.
+A call answers three separate questions. Keep them separate during review.
 
 1. **What is it?** Class, copy state, and class status.
 2. **Where is it?** Group coordinates, recipient placement, donor contig.
-3. **How strong is the evidence?** Score, residuals, calibration, MAPQ,
-   component consistency.
-4. **How much sequence changed?** Relative dosage and geometry.
+3. **How strong and how large is the evidence?** Score, residuals, calibration,
+   MAPQ, component consistency, and interval geometry.
 
 A call can be confident as a class but ambiguous in placement, or confidently
 placed but based on low-mappability windows.
@@ -72,13 +76,11 @@ Compound calls may append a reason, for example
 | `component_status` | `consistent`, `heterogeneous` | Component agreement. |
 | `mappability_status` | `ok`, `low` | High-MAPQ fraction at least 0.5. |
 
-`class_status` is the field to triage first:
-
-- **confident** — passing calibration and high class confidence.
-- **ambiguous** — passing calibration but moderate class confidence, a
-  component-heterogeneous call, or low mappability.
-- **needs_review** — failed calibration, low class confidence, or a compound
-  call.
+`class_status` is the field to triage first. A `confident` call passes
+calibration and has high class confidence. An `ambiguous` call passes but has
+moderate class confidence, a component-heterogeneous signal, or low
+mappability. A `needs_review` call failed calibration, has low class confidence,
+or is compound.
 
 `confidence` is not a substitute for `class_status`. A call with high donor
 confidence can still be `ambiguous` because the class or placement is
@@ -155,16 +157,12 @@ The **Passing only** switch is on by default in the dashboard. Turn it off to
 inspect calls that failed calibration. The full, passing, review, and confident
 sets are all written to the bundle.
 
-## Dosage and geometry
+## Geometry
 
 | Field | Meaning |
 |---|---|
-| `recipient_copy_number` | Configured copy number of the recipient component. |
-| `affected_fraction` | Estimated fraction of recipient copies affected. |
-| `affected_copies` | Rounded affected copies, when the estimate is close enough. |
-| `donor_copies` | Relative donor-copy estimate. |
-| `dosage_confidence` | `high`, `moderate`, `low`, or `unavailable`. |
 | `width_bp` | Call width in group coordinates; the donor segment width for a donor-supported call. |
+| `recipient_deletion_width_bp` | Width of the recipient depletion run used for placement. |
 | `recipient_width_overlap` | Reciprocal overlap of donor and recipient intervals. |
 | `recipient_fraction_ratio` | Donor fraction divided by recipient-run fraction. |
 
@@ -182,8 +180,8 @@ complex call.
    gain or loss should match the class.
 5. **Check `component_status` and `mappability_status`.** Heterogeneous
    components or low MAPQ weaken a group-level call.
-6. **Check dosage and geometry.** A well-supported substitution has a width
-   ratio near 1, high overlap, and a plausible affected fraction.
+6. **Check geometry.** A well-supported substitution has a width ratio near 1
+   and high reciprocal overlap.
 
 ## Common patterns
 
@@ -198,7 +196,7 @@ complex call.
 | `components heterogeneous` | A component-specific event may be hidden by the group score. |
 | `mappability low` | The BAM-derived MAPQ fraction is below 0.5. |
 
-## Export and reproducibility
+## Export and run records
 
 The Export tab writes the full call table, passing and confident subsets, BEDPE
 and BED tracks, karyotype SVGs, QC tables and plots, calibration, provenance,

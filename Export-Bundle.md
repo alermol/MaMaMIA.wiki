@@ -1,11 +1,11 @@
 # Export Bundle
 
-The Export tab produces a reproducible `mamamia-results.zip` for every run.
+The Export tab produces a `mamamia-results.zip` for every run.
 Every archive has the same layout: one folder per sample at the root plus
 run-wide results alongside them. A single-sample run has one sample folder; a
 multi-sample run has one folder per sample.
 
-The bundle is the authoritative record of a run. It contains every call, the
+The bundle is the complete record of a run. It contains every call, the
 calibration, the QC tables, the tracks, the karyotype images, the parameter
 record, and a self-contained HTML report.
 
@@ -19,13 +19,18 @@ record, and a self-contained HTML report.
 | Download all samples (BEDPE) | Whole cohort | Passing calls from every sample with a `sample` column |
 
 The bundle is built from the full call set. The active view filters affect only
-`karyotype-current.svg`; the **Full view** and **confident** SVGs are built
-independently. Every sample in the run is exported, not only the one selected
+`karyotype-current.svg`; the full, confident, and actual-view SVGs are built
+independently. Every sample in the run is exported, including samples other than
+the one selected
 above the tabs.
 
-The selected BEDPE export uses the rows selected in the Calls table after the
-current filters. If **Passing only** is off, non-passing rows can be selected
-and exported.
+The selected BEDPE export uses the rows selected in the rendered Calls table.
+If **Passing only** is off, non-passing rows can be selected. Unplaced calls
+appear in the table only when **Hide unplaced** is off.
+
+Repeated downloads with unchanged sample, mode, filters, and hide switches
+reuse the session's cached ZIP. The archive keeps the timestamp from its first
+generation; change a view setting to build a new archive.
 
 ## ZIP layout
 
@@ -84,6 +89,7 @@ mamamia-results/
 │   ├── karyotype-current.svg
 │   ├── karyotype-full.svg
 │   ├── karyotype-confident.svg
+│   ├── karyotype-actual.svg
 │   ├── qc/
 │   │   ├── metrics-summary.csv
 │   │   ├── contig-summary.csv
@@ -178,8 +184,9 @@ in CSV and BEDPE.
 | File | Contents |
 |---|---|
 | `karyotype-current.svg` | The sample after the active filters and group dimming. For samples other than the selected one, the default passing-call view is used. |
-| `karyotype-full.svg` | Every call for the sample, ignoring filters. |
+| `karyotype-full.svg` | Every renderable call for the sample, ignoring display filters. |
 | `karyotype-confident.svg` | Passing confident calls only. |
+| `karyotype-actual.svg` | Confident calls with deleted chromosomes and deletion segments removed. |
 
 The SVGs are static versions of the interactive widget. They use the same
 chromosomes, calls, palette, and class colors. See [Karyotype](Karyotype).
@@ -217,7 +224,7 @@ call class and review status are carried in the name column. `masks.bed` uses
 synthetic contig names `group_<group>` because masks are computed in
 homology-group coordinates.
 
-## Run and reproducibility
+## Run records
 
 | File | Contents |
 |---|---|
@@ -246,8 +253,8 @@ reconstruct a run. The BAM itself is not copied into the bundle.
 - `checksums.md5` repeats the MD5 sums and also covers the manifest.
 
 The ZIP itself is created atomically: a temporary archive is written first,
-then moved into place. If the `zip` command is unavailable, the dashboard
-reports a bundle error instead of leaving a partial archive.
+then moved into place. If the `7z` command is unavailable, the dashboard reports
+a bundle error instead of leaving a partial archive.
 
 ## Cohort BEDPE export
 

@@ -33,7 +33,7 @@ windows, MAPQ 20, FDR 0.01).
 | Core disomic | 11 | 11 | 11 |
 | Weak/complex | 6 | 5 | 1 |
 | Pending | 1 | 1 | 1 |
-| Negative checks | 2 | 0 violations | — |
+| Negative checks | 2 | 0 violations | none |
 | Legacy `Sq74`–`Sq76` | 6 | 6 | 4 |
 
 The one weak miss was the `Sq71` V component, which the group-level `max`

@@ -3,6 +3,7 @@
 | Term | Meaning |
 |---|---|
 | **Addition** | A call with donor gain and no matching recipient loss. |
+| **Added donor** | A donor chromosome drawn beside its recipient group because a passing addition or substitution places donor material there. |
 | **Assembly** | A derived donor/recipient pair built from two species and their selected components. |
 | **BAM** | Binary Alignment/Map file. MaMaMIA accepts coordinate-sorted BAM only. |
 | **BEDPE** | A paired-interval tabular format. MaMaMIA writes one donor interval and one recipient interval per call. |
@@ -13,10 +14,10 @@
 | **Chromosome group** | Homology group used to pair donor and recipient contigs, for example group 7 contains 7A, 7B, 7D, and 7R. |
 | **Component** | A contig-set label such as A, B, D, J, St, V, or R. Not a species or genome type. |
 | **Confidence** | The legacy donor-effect confidence. See `class_confidence` and `class_status` for the class-level fields. |
-| **Copy number** | The configured relative dosage of a component; default 2. Used for relative dosage estimates. |
+| **Deleted recipient** | A recipient chromosome with no coverage, drawn dashed unless Hide deletions removes it. |
+| **Copy number** | Configured relative copy count for a component; default 2. `0` marks an absent component and excludes it from active recipient composition. |
 | **CSI** | Coordinate-sorted index used by htslib. MaMaMIA builds and accepts CSI, not BAI. |
 | **Donor** | The species or component expected to contribute the introgression. Chosen at run time. |
-| **Dosage** | Relative estimate of affected recipient copies and donor copies. Not an absolute copy number. |
 | **FDR** | False discovery rate target used by calibration. |
 | **gcrank** | The GC index format used for per-window reference GC. |
 | **GBS** | Genotyping-by-Sequencing. |
@@ -35,5 +36,6 @@
 | **Segment** | A contiguous run of windows produced by CBS, before calibration and classification. |
 | **Substitution** | Donor gain with recipient loss and a balanced total depth. |
 | **Target** | A contig configured in the assembly and expected in the BAM header. |
+| **Unplaced call** | A call that cannot be drawn on a recipient chromosome or an added donor bar. Hidden by default; neutral unplaced bars appear when Hide unplaced is off. |
 | **Window** | An exact-N slice of a contig used as the unit of measurement and scoring. |
-| **ZIP bundle** | The per-sample result archive with tables, images, QC, tracks, provenance, and report. |
+| **ZIP bundle** | The result archive with one folder per sample plus run-wide tables, images, QC, tracks, provenance, and report. |

@@ -33,8 +33,21 @@ and release checks for MaMaMIA 0.1.0.
 
 | Module | Responsibility |
 |---|---|
-| `R/app-bam.R` | Launcher and dashboard: state, upload, staging, preflight UI, sidebar, run orchestration, cohort summary, dashboard layout and CSS. |
-| `R/dashboard.R` | Explorer module: filters, calls table, karyotype payload, downloads, `exploreIntrogressions()`. |
+| `R/app-bam.R` | Launcher, state, upload, staging, preflight UI, sidebar, run orchestration. |
+| `R/app-theme.R` | Dashboard theme, CSS, fonts, favicon, asset URLs. |
+| `R/cohort-export.R` | Cohort summary table and cohort BEDPE export. |
+| `R/dashboard.R` | Explorer module: filters, calls table, karyotype export payloads, downloads, `exploreIntrogressions()`. |
+| `R/analysis-context.R` | Registry plus species pair resolved into one runnable analysis context. |
+| `R/calibration-parameters.R` | One object for bins, floors, controls, FDR and segmentation defaults. |
+| `R/bundle-cache.R` | Per-session result-bundle cache. |
+| `R/bundle-request.R` | Bundle input identity and structured cache key. |
+| `R/bundle-schema.R` | Required and optional bundle QC columns and pre-write validation. |
+| `R/call-schema.R` | Canonical call record fields, labels and export aliases. |
+| `R/call-status.R` | Shared component, mappability and status rules. |
+| `R/call-tooltip.R` | Resolved per-call tooltip model. |
+| `R/explorer-filter.R` | Pure explorer filtering, display groups and rendered-call projection. |
+| `R/karyotype.R` | Karyotype payload, call attachment, htmlwidget bindings. |
+| `R/karyotype-scene.R` | Shared display policy for browser and static SVG. |
 | `R/config.R` | Version 2 registry parsing, path resolution, validation, species/assembly resolution. |
 | `R/preflight.R` | BAM preflight table, limits, sample/size checks. |
 | `R/bam-header.R` | Header parsing, sort order, `@RG` samples, error conditions. |
@@ -49,16 +62,16 @@ and release checks for MaMaMIA 0.1.0.
 | `R/segmentation.R` | CBS and gap merging. |
 | `R/calibration.R` | Length-stratified empirical thresholds. |
 | `R/calls.R` | Class, evidence, confidence, copy state, QC status. |
-| `R/assignment.R` | All-vs-all recipient placement and dosage. |
+| `R/assignment.R` | All-vs-all recipient placement. |
 | `R/assignment-calibration.R` | Recipient residuals, null thresholds, interval schedule. |
 | `R/component-evidence.R` | Per-call, per-component evidence. |
-| `R/karyotype.R` | Karyotype payload, htmlwidget bindings, static SVG support. |
 | `R/export-bundle.R` | Bundle writer, column dictionary, BEDPE writer, static karyotype SVG. |
+| `R/export-bundle-cohort.R` | Cohort ZIP orchestration. |
 | `R/export-bundle-diagnostics.R` | QC tables, tracks, run files, manifest, checksums, HTML report. |
 | `R/export-bundle-plots.R` | Diagnostic PNG plots. |
 | `R/bedpe.R` | BEDPE table and `writeCallsToBedpe()`. |
 | `R/profiles.R` | Named profile contracts. |
-| `R/example-data.R` | Bundled example loading and progress replay. |
+| `R/example-data.R` | Bundled example loading, sanitising and progress replay. |
 | `R/pipeline-bam.R` | `analyzeBamInput()` orchestration and provenance. |
 | `R/validation.R` | `BamAnalysisResult` contract. |
 | `R/utils.R` | Shared helpers. |
@@ -77,8 +90,15 @@ app-bam.R
                          +--------------------+--------------------+
                          |                                         |
                     dashboard.R                             export-bundle.R
-                    karyotype, calls,                       CSV, BEDPE, SVG,
-                    filters, downloads                      QC, report, ZIP
+                    filters, calls table,                   CSV, BEDPE, SVG,
+                    karyotype, downloads                    QC, report, ZIP
+                         │
+                         ▼
+                    bundle-request.R
+                    bundle-cache.R
+                         │
+                         ▼
+                    cached ZIP or new archive
 ```
 
 The app is intentionally thin. Measurement, scoring, masking, segmentation,
@@ -116,10 +136,10 @@ The suite covers:
 - BAM headers, sample resolution, CSI validation and staging;
 - exact-N windows and GC extraction;
 - counts, breadth, scoring, masks, CBS, calibration, classification;
-- assignment and dosage;
+- recipient assignment;
 - karyotype payload and static SVG behavior;
 - profiles and provenance;
-- export bundle contents, checksums, and column inventory;
+- export bundle contents, checksums, column inventory, and bundle caching;
 - the dashboard, uploads, filters, and downloads;
 - integration and real-data-gated tests.
 

@@ -57,18 +57,13 @@ BEDPE files also use the descriptive names, with the interval aliases
 | `recipient_expected_breadth` | `recipient_expected_breadth` | Baseline breadth expected for the recipient contig. |
 | `recipient_observed_breadth` | `recipient_observed_breadth` | Mean breadth observed inside the call interval on the recipient contig. |
 | `recipient_mapq_fraction` | `recipient_high_mapq_read_fraction` | Mean high-MAPQ read fraction in the recipient interval. |
-| `recipient_copy_number` | `recipient_component_copy_number` | Configured copy number of the recipient component, default 2. |
 | `recipient_mean_depletion` | `recipient_mean_depletion` | Mean corrected log-depth depletion in the recipient interval; positive values mean loss. |
 | `recipient_depletion_se` | `recipient_depletion_standard_error` | Standard error of the mean recipient depletion. |
 | `recipient_depletion_lower` | `recipient_depletion_lower_bound` | Lower confidence bound of the recipient depletion estimate. |
 | `recipient_depletion_z` | `recipient_depletion_z_score` | Z score of the recipient depletion estimate. |
 | `recipient_width_overlap` | `recipient_width_reciprocal_overlap` | Reciprocal overlap between the donor segment and the recipient depletion run, from 0 to 1. |
 | `recipient_fraction_ratio` | `donor_to_recipient_width_ratio` | Donor width fraction divided by recipient run width fraction; values near 1 mean matched widths. |
-| `donor_copies` | `estimated_donor_copies` | Estimated number of donor copies in the call. |
 | `copy_state_group` | `group_level_copy_state` | Copy state before recipient assignment. |
-| `affected_fraction` | `affected_copy_fraction` | Estimated fraction of recipient copies affected by the event. |
-| `affected_copies` | `affected_copy_number` | Estimated number of recipient copies affected; blank when the estimate is too uncertain. |
-| `dosage_confidence` | `dosage_estimate_confidence` | Dosage confidence: high, moderate, low or unavailable. |
 | `recipient_weight` | `recipient_assignment_weight` | Weight of the chosen recipient among plausible candidates, from 0 to 1. |
 | `recipient_margin` | `recipient_assignment_margin` | Score difference between the chosen recipient and the best alternative; larger values are more decisive. |
 | `recipient_assignment` | `recipient_assignment_status` | Recipient placement outcome: assigned, ambiguous, cross_group or no_recipient_loss. |
@@ -100,8 +95,6 @@ BEDPE files also use the descriptive names, with the interval aliases
   final state.
 - `confidence` is the legacy donor-effect confidence; `class_confidence` is
   the class-level confidence.
-- `affected_copies`, `affected_fraction`, `donor_copies`, and
-  `dosage_confidence` are relative estimates, not absolute copy numbers.
 
 ## Where the fields appear
 

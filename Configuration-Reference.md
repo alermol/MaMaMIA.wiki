@@ -148,7 +148,7 @@ single-component species can omit the labels entirely.
 
 - Recipient components are averaged within a group.
 - Donor components are combined by `donor_aggregation` (`max` by default).
-- `copy_number` describes the relative dosage used by the dosage estimate.
+- `copy_number` marks whether a component is present and how many relative copies it represents. `0` excludes the component from active recipient composition. It is not an absolute copy-number measurement.
 - Component-specific evidence is written to the result bundle.
 
 ### Chromosome groups

@@ -89,8 +89,8 @@ For BAMs above the limit, slim the file locally with
 husk --drop-seq -@ 8 input.bam output.bam
 ```
 
-bamhusk keeps the fields MaMaMIA reads — FLAG, RNAME, POS, MAPQ, CIGAR,
-`@HD`/`@SQ`/`@RG`, and `RG` tags — and removes base qualities, read names,
+bamhusk keeps the fields MaMaMIA reads: FLAG, RNAME, POS, MAPQ, CIGAR,
+`@HD`/`@SQ`/`@RG`, and `RG` tags. It removes base qualities, read names,
 optional tags other than `RG`, and `@PG`/`@CO` header lines. `--drop-seq` also
 removes the read sequence while preserving read length through the CIGAR, so
 the analysis is unchanged. Upload `output.bam` through the normal control.
@@ -131,8 +131,9 @@ species can omit the label and defaults to `default_component` or `"default"`.
 - `copy_number` defaults to 2 and is configured per contig. Contigs in the
   same component must agree on the copy number. `0` means the component is
   absent.
-- The recipient copy-number vector is used for the relative dosage estimate.
-  It is **not** an absolute copy-number measurement.
+- The recipient copy-number vector marks which components are active for
+  composition. It is metadata for the comparison, not a measured absolute copy
+  number.
 
 A group-level call can hide a component-specific event. When component spreads
 are large or more than one donor component is supported, the call is flagged
@@ -186,6 +187,7 @@ result. It:
 - replays the normal pipeline stages;
 - uses a fixed Balanced profile and 1,000 windows per chromosome;
 - exercises substitutions, additions, deletions, complex calls, deleted
-  recipient chromosomes, and added donor chromosomes.
+  recipient chromosomes, added donor chromosomes, and the Hide controls;
+- draws one bar per configured chromosome, not one per copy.
 
 It is a tour and interface fixture, not a production benchmark.

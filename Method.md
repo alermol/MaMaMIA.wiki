@@ -41,7 +41,7 @@ BAM + registry
  classifyCalls()         class, evidence, confidence, copy state
       |
       v
- assignCallPositions()   recipient placement + dosage
+ assignCallPositions()   recipient placement
       |
       v
  BamAnalysisResult
@@ -158,18 +158,6 @@ A cohort uses median polish on a window × sample matrix. This removes the
 shared window effect and each sample's library/ploidy offset. The donor,
 recipient, and total residuals are corrected the same way.
 
-### Relative donor copies
-
-The score table also reports a relative copy estimate:
-
-```text
-lambda_copy  = recipient_mean * n_active_components / sum(copy_number)
-donor_copies = donor_mean / lambda_copy
-donor_fraction = donor_copies / (donor_copies + sum(copy_number))
-```
-
-These are relative to the configured copy number, not absolute measurements.
-
 ## 6. Masks
 
 `buildWindowMask()` has one source: the **cohort recurrence mask**. In
@@ -275,7 +263,7 @@ A heterogeneous component status or low mappability downgrades a high
 confidence to moderate and a confident status to ambiguous. Compound calls are
 always `needs_review`.
 
-## 10. Recipient placement and dosage
+## 10. Recipient placement
 
 Detection stays group-level: a call says that a chromosome group carries
 donor-like content. `assignCallPositions()` asks which recipient contig is the
@@ -304,17 +292,6 @@ Placement values:
 | `ambiguous` | A host exists but the margin over the next candidate is small. |
 | `cross_group` | The best host is outside the call's chromosome group. |
 | `no_recipient_loss` | No recipient deletion anchors the call; shown as `no host`. |
-
-Dosage is relative to the configured copy number:
-
-- `affected_fraction` is the estimated fraction of recipient copies affected;
-- `affected_copies` is the rounded count when the estimate is close enough;
-- `donor_copies` is the relative donor-copy estimate;
-- `dosage_confidence` is `high`, `moderate`, `low`, or `unavailable`.
-
-The tooltip labels these as **estimated** because they are continuous
-estimates, not absolute copy-number measurements. See
-[Karyotype Tooltips](Karyotype-Tooltips).
 
 ## 11. Cohort mode
 
